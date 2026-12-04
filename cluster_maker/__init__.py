@@ -30,6 +30,8 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    dbscan,
+    density_cluster,
 )
 
 # --- Evaluation ---
@@ -63,12 +65,14 @@ __all__ = [
     "select_features",
     "standardise_features",
 
-    # Algorithms
+    # Algorithms #Here i have added the dbscan and density_cluster that were created in algorithms.py
     "kmeans",
     "sklearn_kmeans",
     "init_centroids",
     "assign_clusters",
     "update_centroids",
+    "dbscan",
+    "density_cluster",
 
     # Evaluation
     "compute_inertia",

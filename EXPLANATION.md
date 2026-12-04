@@ -1,3 +1,9 @@
+###
+## Explanation file for Task 2 and Task 4
+## Katherine Hall - University of Bath
+## December 4 2026
+###
+
 Task 2: Explanation of changes in the cluster_plot.py file
 
 These were the following changes found in the cluster_plot.py file (some lines may have changed from me editing them):

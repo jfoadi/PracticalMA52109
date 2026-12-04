@@ -1,3 +1,9 @@
+###
+## Cluster Experiment
+## Katherine Hall - University of Bath
+## December 4 2026
+###
+
 """
 cluster_experiment.py
 ---------------------
@@ -29,28 +35,28 @@ def run_dispersion_experiment() -> None:
     Executes the computational experiment across a range of cluster dispersion
     levels and visualises the relationship between dispersion and cluster area.
     """
-    # 1. Define seed DataFrame structure with 3 distinct cluster centres in 2D
+    #1. Defines a seed DataFrame structure with 3 distinct cluster centres in 2D
     column_specs = [
         {"name": "X1", "reps": [0.0, 6.0, -6.0]},
         {"name": "X2", "reps": [0.0, 6.0, -6.0]}
     ]
     seed_df = define_dataframe_structure(column_specs)
 
-    # 2. Define range of dispersion (cluster_std) values to test
+    #2. Defines the range of dispersion (cluster_std) values to test
     std_values = np.linspace(0.2, 3.5, 15)
     mean_cluster_areas = []
     total_cluster_areas = []
 
-    # 3. Perform computational experiment over varying dispersion levels
+    #3. Performs a computational experiment over varying dispersion levels
     for std in std_values:
         # Simulate 2D dataset around cluster centres
         df = simulate_data(seed_df, n_points=300, cluster_std=std, random_state=42)
         X = df[["X1", "X2"]].to_numpy()
 
-        # Run K-means clustering (k=3)
+        #Runs the K-means clustering (k=3)
         labels, centroids = kmeans(X, k=3, random_state=42)
 
-        # Calculate geometric area occupied by each cluster using ConvexHull
+        #Calculates the geometric area occupied by each cluster using ConvexHull
         hull_areas = []
         for cluster_id in range(3):
             cluster_points = X[labels == cluster_id]
@@ -65,7 +71,7 @@ def run_dispersion_experiment() -> None:
         mean_cluster_areas.append(mean_area)
         total_cluster_areas.append(total_area)
 
-    # 4. Present results graphically
+    #4. Presents the results graphically plotting the mean clustered areas and the total cluster areas
     fig, ax = plt.subplots(figsize=(8, 5))
     ax.plot(std_values, mean_cluster_areas, 'o-', color='tab:blue', linewidth=2, label='Mean Cluster Area')
     ax.plot(std_values, total_cluster_areas, 's--', color='tab:orange', linewidth=2, label='Total Cluster Area')
@@ -77,7 +83,7 @@ def run_dispersion_experiment() -> None:
     ax.legend(fontsize=11)
     plt.tight_layout()
 
-    # Save figure plot
+    #Saving the figure
     os.makedirs('demo', exist_ok=True)
     plot_path = os.path.join('demo', 'dispersion_vs_cluster_area.png')
     plt.savefig(plot_path, dpi=300)
