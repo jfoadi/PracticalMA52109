@@ -61,3 +61,53 @@ python demo/cluster_experiment.py
 ```
 
 The four figures and a CSV summary (`results.csv`) are saved in `demo_output/cluster_experiment/`.
+
+# Explanation of Task 5: clustering regular patterns of points
+
+## The problem
+
+`difficult_data01.csv` holds 600 points in 6 compact blobs, and `difficult_data02.csv` holds 1200 points in 12 blobs. In both files the blob centres sit on a regular triangular lattice, and every blob has about 100 points. The package's `kmeans` has two weaknesses on such data. It must be told k, and it starts from k random points. With many blobs, two starting points often land in the same blob, so K-means splits that blob and merges two others. Even when told the correct k, it recovers the clusters in only 4 of 20 random starts on the first file and 2 of 20 on the second.
+
+## What was added to `cluster_maker/algorithms.py`
+
+Only NumPy and existing package functions are used. Both new methods return `(labels, centroids)` like `kmeans`, so the evaluation and plotting functions accept their output unchanged.
+
+- `init_centroids_plusplus`: k-means++ seeding. Each new starting centroid is drawn with probability proportional to its squared distance from the nearest centroid already chosen, so the starts spread over the lattice.
+- `robust_kmeans`: the package's `assign_clusters` and `update_centroids` steps, run from 10 k-means++ starts, keeping the lowest-inertia solution.
+- `select_k_silhouette` and `auto_kmeans`: run `robust_kmeans` for k = 2 to 30 and keep the k with the highest silhouette score. The score is computed in NumPy, on a subsample for large data.
+- `affinity_propagation`: every point is a candidate exemplar (centre). Points exchange "responsibility" and "availability" messages until the set of exemplars stops changing. The number of clusters is not given; the `preference` parameter (median similarity by default) controls how many clusters are found.
+
+Both methods number clusters by position, so repeated runs give identical labels. They also validate their input: non-array or non-finite data, a boolean or out-of-range k, and invalid `damping` raise errors that name the bad value. They are exported from `cluster_maker`, available through `run_clustering(algorithm="auto_kmeans" | "affinity_propagation")`, and covered by `tests/test_lattice_clustering.py`. The package also gained `adjusted_rand_index` in `evaluation.py`, to measure agreement between two clusterings, and two plotting helpers in `plotting_clustered.py`. The plots switch to 20 colours when there are more than 10 clusters.
+
+## Results (`python demo/cluster_difficult.py`)
+
+| Dataset | auto_kmeans k | affinity_propagation k | agreement (ARI) | plain `kmeans` correct |
+|---|---|---|---|---|
+| difficult_data01 | 6 (silhouette 0.767) | 6 | 1.000 | 4 / 20 starts |
+| difficult_data02 | 12 (silhouette 0.796) | 12 | 1.000 | 2 / 20 starts |
+
+The two methods choose k in unrelated ways (a silhouette scan and message passing), yet they produce identical partitions. `auto_kmeans` also gives the same result for 5 further seeds. During development, both methods were also tested on synthetic square and hexagonal lattices of 9 to 25 blobs. Every lattice was recovered with ARI of at least 0.96. In the hardest case, 25 hexagonal blobs that almost touch, `affinity_propagation` found 25 clusters and `auto_kmeans` found 26. The methods rely on compact, similar-sized groups. Elongated or ring-shaped clusters would need a different approach.
+
+## The hidden structure: a stretched square grid
+
+Every blob in a file has the same elliptical shape. The blobs of `difficult_data01` are stretched 1.54 times along about 79 degrees, and those of `difficult_data02` 1.72 times along about 43 degrees. Undoing that one linear stretch turns both files into square grids of round blobs (2 x 3 and 3 x 4). The second-nearest centres are then 1.41 times as far as the nearest, the diagonal of a square. Here the stretch is mild and the blobs are far apart, so all methods succeed. With closer blobs and a stronger stretch, clustering the raw coordinates splits or merges blobs along the stretched direction. `standardise_features` cannot help, because it rescales x and y separately and so cannot undo a stretch along a diagonal.
+
+`destretch_clustering` therefore works in a loop. It starts from `affinity_propagation`, whose clusters may be over-split but lie inside single blobs. From those clusters it estimates the shared blob shape (the pooled within-cluster covariance) and maps the data so that the blobs become round. It then re-clusters, and repeats until the estimated stretch settles. The final clustering is done on the corrected data, and centroids are reported in the original coordinates. It is available through `run_clustering(algorithm="destretch")`. To see where each method breaks, `distort_clusters` makes `difficult_data02` harder, taking the 12 blobs found by `auto_kmeans` as the known truth. Stretching alone widens the gaps between blobs as much as the blobs themselves, so it hurts only moderately. Variants B and C therefore also move the blobs closer together, keeping the spread inside each blob, before an extra stretch along the estimated 43 degrees. ARI against the true blobs (k found in brackets; the estimated stretch includes the 1.72x already in the file):
+
+| Variant | Spacing | Extra stretch (estimated) | auto_kmeans | affinity_propagation | destretch_clustering |
+|---|---|---|---|---|---|
+| A | 1.0 | 8 (13.77) | 0.82 (k = 12) | 0.79 (k = 13) | 1.00 (k = 12) |
+| B | 0.6 | 5 (8.71) | 0.14 (k = 2) | 0.55 (k = 20) | 0.99 (k = 12) |
+| C | 0.5 | 5 (6.16) | 0.13 (k = 2) | 0.45 (k = 21) | 0.73 (k = 20) |
+
+Variant B is where the methods separate: `auto_kmeans` and `affinity_propagation` fail, while `destretch_clustering` still recovers the blobs. In C the blobs overlap so much that even the de-stretched data cannot be separated cleanly. The demo saves variant B with its true labels as `difficult_data02_stretched.csv`.
+
+The method assumes that all clusters share one shape. Clusters with different shapes or orientations would need a model with one covariance per cluster, such as a Gaussian mixture.
+
+## How to run
+
+```
+python demo/cluster_difficult.py
+```
+
+Three figures per dataset (`_01_stretch`, `_02_silhouette_by_k`, `_03_methods`) and two for the stretched variants (`stretched_variant_04_methods.png`, `stretched_variant_05_ari_by_method.png`) are saved in `demo_output/cluster_difficult/`, together with `difficult_data02_stretched.csv`. Start with `difficult_data02_01_stretch.png`, which shows the raw data next to the de-stretched square grid. The full run takes a few minutes.

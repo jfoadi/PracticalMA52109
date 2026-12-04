@@ -112,3 +112,61 @@ def simulate_data(
 
     data = pd.DataFrame.from_records(records)
     return data
+
+
+def distort_clusters(
+    X: np.ndarray,
+    labels: np.ndarray,
+    spacing_factor: float = 1.0,
+    stretch: float = 1.0,
+    angle_deg: float = 0.0,
+) -> np.ndarray:
+    """
+    Make a clustered data set harder: move the clusters closer, then stretch it.
+
+    Each cluster is shifted towards the overall centre so that the distances
+    between cluster centres are multiplied by spacing_factor, while the spread
+    of the points inside each cluster is unchanged. The whole data set is then
+    stretched by the factor stretch along the direction angle_deg (first two
+    features), so every cluster becomes the same elongated ellipse.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        At least two features.
+    labels : ndarray of shape (n_samples,)
+        Cluster of each sample.
+    spacing_factor : float, default 1.0
+        Factor applied to the distances between cluster centres (0 < factor;
+        below 1 brings the clusters closer).
+    stretch : float, default 1.0
+        Stretch factor along angle_deg (at least 1 lengthens the clusters).
+    angle_deg : float, default 0.0
+        Direction of the stretch in degrees, measured from the first feature.
+
+    Returns
+    -------
+    X_distorted : ndarray of shape (n_samples, n_features)
+    """
+    X = np.asarray(X, dtype=float)
+    labels = np.asarray(labels)
+    if X.ndim != 2 or X.shape[1] < 2:
+        raise ValueError(f"X must be a 2D array with at least 2 features, got shape {X.shape}.")
+    if labels.shape != (X.shape[0],):
+        raise ValueError(f"labels must have one entry per row of X, got shape {labels.shape}.")
+    if spacing_factor <= 0:
+        raise ValueError(f"spacing_factor must be positive, got {spacing_factor}.")
+    if stretch <= 0:
+        raise ValueError(f"stretch must be positive, got {stretch}.")
+
+    centre = X.mean(axis=0)
+    clusters, inverse = np.unique(labels, return_inverse=True)
+    cluster_means = np.array([X[labels == c].mean(axis=0) for c in clusters])
+    moved = X - (1.0 - spacing_factor) * (cluster_means[inverse] - centre)
+
+    a = np.radians(angle_deg)
+    direction = np.zeros(X.shape[1])
+    direction[:2] = [np.cos(a), np.sin(a)]
+    # Stretch only the component along direction: I + (stretch - 1) d d^T
+    stretch_map = np.eye(X.shape[1]) + (stretch - 1.0) * np.outer(direction, direction)
+    return centre + (moved - centre) @ stretch_map.T
