@@ -73,3 +73,53 @@ The command used to check the corrected demo is:
 `python demo/cluster_plot.py data/demo_data.csv`
 
 The expected output is a two-dimensional scatter plot displaying three colour-coded clusters and their corresponding centroids.
+
+
+
+
+# Task 4: Effect of Dispersion on Cluster Area
+
+## Theory
+
+
+## Experimental Method
+
+The aim of this experiment was to investigate how the dispersion of two-dimensional data affects the area occupied by clusters identified using K-means.
+
+Three groups containing a total of 300 data points were generated using fixed cluster centres. The standard deviation was increased from 0.5 to 5.0 in increments of 0.5, while the number of observations, cluster centres, number of fitted clusters and random seed were kept constant.
+
+The data was not standardised because the experiment investigates how the original dispersion affects cluster area. Standardisation would change the scale of the features and consequently affect the measured areas, potentially obscuring the relationship being investigated.
+
+K-means was applied to each dataset using three clusters. The area of each identified cluster was calculated using `ConvexHull` from `scipy.spatial`. For two-dimensional data, the `volume` attribute represents the enclosed area. The mean cluster area was then calculated and plotted against the standard deviation.
+
+### Results and Discussion
+
+The results show that the mean cluster area increases as the standard deviation of the generated data increases. At lower standard deviations, observations are generally concentrated around their generating centres, resulting in smaller cluster areas. As dispersion increases, observations become more widely distributed, producing larger convex hulls/areas.
+
+Their appears to be a non-linear relationship between the mean cluster area and the standard deviation as seen in Figure 1, with the mean cluster area increasing from approximately 8.37 square units at a standard deviation of 0.5 to 231.57 square units at a standard deviation of 5.0.
+
+### Numerical Results
+
+| Standard Deviation | Mean Cluster Area (square units) |
+|-------------------:|---------------------------------:|
+| 0.5                | 8.37                             |
+| 1.0                | 15.99                            |
+| 1.5                | 34.08                            |
+| 2.0                | 56.63                            |
+| 2.5                | 80.61                            |
+| 3.0                | 104.29                           |
+| 3.5                | 131.99                           |
+| 4.0                | 158.42                           |
+| 4.5                | 191.91                           |
+| 5.0                | 231.57                           |
+
+
+### Graphical Results
+
+![Effect of Data Dispersion on Cluster Area](demo/cluster_experiment.png)
+
+*Figure 1: Relationship between standard deviation and mean cluster area.*
+
+### Conclusion
+
+The experiment therefore demonstrates that increasing data dispersion increases the area occupied by the identified clusters. Repeating the experiment with different random seeds could provide more reliable conclusions.
