@@ -137,3 +137,56 @@ def sklearn_kmeans(
     labels = model.labels_
     centroids = model.cluster_centers_
     return labels, centroids
+
+def init_centroids_farthest(X, k, random_state=None):
+    """
+    Initialise centroids using the farthest point strategy.
+    The first centroid is chosen randomly, and each subsequent centroid is
+    chosen as the point farthest from the nearest existing centroid.
+    """
+    if k <= 0:
+        raise ValueError("k must be a positive integer.")
+    n_samples = X.shape[0]
+    if k > n_samples:
+        raise ValueError("k cannot be larger than the number of samples.")
+
+    rng = np.random.RandomState(random_state)
+    centroids = np.zeros((k, X.shape[1]), dtype=float)
+
+    # Choose the first centroid randomly
+    first_idx = rng.randint(0, n_samples)
+    centroids[0] = X[first_idx]
+
+    for i in range(1, k):
+        # Compute distances from each point to the nearest centroid
+        distances = np.min(
+            np.linalg.norm(X[:, np.newaxis, :] - centroids[np.newaxis, :i, :], axis=2),
+            axis=1,
+        )
+        # Choose the next centroid as the farthest point
+        next_idx = np.argmax(distances)
+        centroids[i] = X[next_idx]
+
+    return centroids
+
+def pattern_kmeans(
+    X: np.ndarray, 
+    k: int, 
+    max_iter: int = 300,
+    tol: float = 1e-4,
+    random_state: Optional[int] = None
+) -> Tuple[np.ndarray, np.ndarray]:
+    if not isinstance(X, np.ndarray):
+        raise TypeError("X must be a NumPy array.")
+
+    centroids = init_centroids_farthest(X, k, random_state=random_state)
+    for _ in range(max_iter):
+        labels = assign_clusters(X, centroids)
+        new_centroids = update_centroids(X, labels, k, random_state=random_state)
+        shift = np.linalg.norm(new_centroids - centroids)
+        centroids = new_centroids
+        if shift < tol:
+            break
+
+    labels = assign_clusters(X, centroids)
+    return labels, centroids
