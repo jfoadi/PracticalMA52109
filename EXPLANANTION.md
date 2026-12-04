@@ -77,6 +77,54 @@ The corrected script now performs the analysis described in its header:
    coloured by cluster membership, with the three centroids marked in red and
    identified in a legend.
 
-   
+
 
 # Task 4: Effect of Dispersion on the Area of K-means Clusters
+
+## Aim and method
+
+The experiment investigates how the dispersion of simulated two-dimensional data
+affects the area of the clusters identified by K-means. Dispersion is the standard
+deviation `cluster_std` used in `simulate_data`, and the area of a cluster is the
+area of the convex hull of its points, computed with `ConvexHull(points).volume`
+(in two dimensions `.volume` is the area and `.area` is the perimeter).
+
+Three centres equally spaced on a circle of radius 5 were defined with
+`define_dataframe_structure`, and 300 points were simulated for 12 dispersion
+values between 0.25 and 3.0. The number of points, the centres and k = 3 were held
+fixed, and no standardisation was applied, since it would remove the dispersion
+under study. Each dispersion level was repeated with 10 random seeds, and the same
+area was computed for the true generating groups as a baseline.
+
+## Results
+
+As shown in `experiment_area_vs_dispersion.png`, the mean cluster area increases
+with dispersion for both the K-means clusters and the true groups. For dispersion
+up to 1.0 the two almost coincide (17.7 ± 2.6 against 17.0 ± 1.2 at 1.0). Beyond
+approximately 2.0 they diverge: at 3.0 the K-means area is 109.7 ± 10.1, about 28%
+smaller than the true-group area of 152.5 ± 11.0. A log–log fit gives area ∝
+dispersion^b with b = 2.00 for the true groups at all dispersions, whereas for
+K-means b = 1.84 at low dispersion and 1.46 at high dispersion.
+
+## Discussion
+
+The exponent of 2 for the true groups is expected: scaling the spread of the data
+by a factor σ scales every length by σ and therefore every area by σ². At low
+dispersion the groups are well separated, so each K-means cluster coincides with
+one true group and the areas agree. As dispersion increases the groups overlap,
+and K-means assigns each point to its nearest centroid, dividing the plane along
+straight boundaries. Points in the tail of one group are therefore assigned to a
+neighbouring cluster, and the hulls cannot overlap (`experiment_example_hulls.png`),
+so the K-means clusters occupy a smaller area than the true groups and grow more
+slowly with dispersion.
+
+At the lowest dispersion the K-means area is slightly larger and more variable
+than the true-group area (1.38 ± 0.97 against 1.06 ± 0.08). In one of the ten
+repetitions, the single-start K-means converged to a local minimum in which two
+groups were merged and the third was split, illustrating the sensitivity of
+K-means to its initial centroids.
+
+In conclusion, cluster area grows approximately with the square of the dispersion
+while clusters are well separated, and more slowly once they overlap, because
+K-means divides the overlapping region between clusters. The study is limited to
+three equally spaced centres, a fixed sample size and ten repetitions per level.
