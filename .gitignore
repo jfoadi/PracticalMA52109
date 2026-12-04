@@ -69,9 +69,9 @@ Thumbs.db
 # !!!WARNING!!! Students, consider this when committing code
 # Remove this section if you do not want to ignore demo output
 # ------------------------------------------------------------
-demo_output/
-*.png
-*.txt
+#demo_output/
+#*.png
+#*.txt
 
 # ------------------------------------------------------------
 # Tests temporary files

@@ -147,3 +147,44 @@ The observations and centroids are represented in the same two-dimensional PCA s
 
 
 ## 4. Execution
+
+################################################################################
+## Task 4 – Investigating how data dispersion affects the cluster area identified using K-means.
+### Method
+
+The purpose of this experiment is to investigate how the dispersion of simulated two-dimensional data affects the area occupied by clusters identified using K-means.
+
+First, `define_dataframe_structure()` and `simulate_data()` from `dataframe_builder.py` are used to generate 300 observations around three fixed centres. Six different Gaussian standard deviation values are tested, ranging from 0.2 to 1.2. A higher standard deviation produces more dispersed data.
+
+For each dispersion value, ten datasets are generated using different random seeds. The manual K-means algorithm from `cluster_maker` is then applied with `k=3` to identify three clusters.
+
+Next, the observations belonging to each cluster are extracted using their assigned labels. `ConvexHull` from `scipy.spatial` is used to calculate the area occupied by each cluster. In two dimensions, the `volume` attribute of `ConvexHull` represents the area enclosed by the convex hull. The areas of the three clusters are added together to calculate the total cluster area for each experiment.
+
+Finally, the mean total area and standard deviation are calculated across the ten repetitions for each dispersion value. These results are presented in a graph, with error bars showing the variation between repetitions.
+
+### Results and discussion
+
+The experiment shows that the total convex-hull area generally increases as data dispersion increases.
+
+For example, the mean total cluster area increases from approximately 6.10 at a standard deviation of 0.2 to 82.24 at a standard deviation of 1.2.
+
+This happens because increasing the Gaussian standard deviation spreads the observations further away from their original centres. As a result, the convex hulls generally cover larger areas.
+
+The relationship is not perfectly linear because the convex hull area depends on the outermost observations in each cluster, and every simulation produces slightly different data. At higher dispersion levels, clusters may also overlap more, which can influence the assignments made by K-means.
+
+Overall, the experiment demonstrates that increasing the dispersion of simulated data generally increases the area occupied by the clusters identified by K-means. The repeated simulations and error bars help show the variability in the results.
+
+The graph is saved as `demo_output/cluster_experiment.png`.
+
+
+
+
+
+
+
+
+
+
+
+
+ 
