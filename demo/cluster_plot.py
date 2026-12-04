@@ -42,22 +42,19 @@ if __name__ == "__main__":
     X_std = standardise_features(X)
     
     # Perform principal component analysis and "rotate" components
-    pca = PCA(n_components=4)
-    Z = pca.fit_transform(X)
-    
-    # Select principal components
-    indices = np.argsort(pca.explained_variance_ratio_)
-    Z_reduced = Z[:, indices[:2]]
+    pca = PCA(n_components=2)
+    Z_reduced = pca.fit_transform(X_std)
     
     # K-means clustering
-    labels, centroids = kmeans(X_std, k=3, random_state=42)
+    labels, centroids = kmeans(Z_reduced, k=3, random_state=42)
     
     # Plot reduced data with cluster membership and centroids
     plt.figure(figsize=(7, 6))
-    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
+    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15)
     plt.scatter(centroids[:, 0], centroids[:, 1], c='red', marker='x', s=100, label='Centroids')
     plt.xlabel("PC1")
     plt.ylabel("PC2")
     plt.title("Clustering after dimensionality reduction")
     plt.grid()
+    plt.legend()
     plt.show()

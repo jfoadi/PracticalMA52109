@@ -30,6 +30,8 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    init_centroids_plusplus,
+    kmeans_plusplus,
 )
 
 # --- Evaluation ---
@@ -81,4 +83,8 @@ __all__ = [
 
     # High-level orchestration
     "run_clustering",
+
+    # kmeans plus plus
+    "init_centroids_plusplus",
+    "kmeans_plusplus",
 ]
