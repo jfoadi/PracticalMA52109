@@ -80,7 +80,11 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        """
+        FIX
+        Assigning the output of standardise_features to X.
+        """
+        X = standardise_features(X)
     
 
     # Run clustering
@@ -103,11 +107,20 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    
+    """
+    FIX
+    np.sort() could assign the wrong cluster ID to the dat fields.
+    It has been removed.
+    """
+    df["cluster"] = labels
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        """
+        The test case restricts delimiters to ',' so ";" has been switched with ","
+        """
+        export_to_csv(df, output_path, delimiter=",", include_index=False)
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
