@@ -1,4 +1,15 @@
-"""Interactive, introductory demonstration of cluster_maker."""
+###
+## cluster_maker: interactive demo for cluster analysis
+## November 2026
+##
+## This program generates preset or custom two-dimensional data, applies
+## K-means clustering, and plots the known and predicted cluster assignments.
+##
+## The program performs the following operations:
+## 1. Creates simulated data with user-selected cluster centres and spreads.
+## 2. Standardises the data and applies one or both K-means algorithms.
+## 3. Displays the generating groups and the resulting clusters.
+###
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -47,6 +58,7 @@ PRESETS = {
 }
 
 
+# Input helpers
 def ask_int(prompt, default, minimum, maximum):
     while True:
         answer = input(f"{prompt} [{default}]: ").strip()
@@ -77,6 +89,7 @@ def ask_float(prompt, default, minimum):
         print(f"Please enter a finite number at least {minimum}.")
 
 
+# Custom data generation
 def make_custom_data():
     n_clusters = ask_int("Number of clusters to generate", 3, 2, 4)
     centers = []
@@ -109,10 +122,12 @@ def make_custom_data():
     return data, seed_df, n_clusters
 
 
+# Interactive clustering demonstration
 def main():
     print("Welcome to the cluster_maker exploration!")
-    print("Clustering groups nearby observations; it does not know their true groups.")
-    print(f"All random choices use seed {RANDOM_SEED}, so the same choices reproduce the same data.")
+    print("Clustering is a method of grouping nearby observations in a dataset.")
+
+    # Choose a preset dataset or define custom clusters
     print("\nChoose a preset dataset or create your own:")
     for key, (name, _, n_points, spread, default_k) in PRESETS.items():
         print(
@@ -146,12 +161,14 @@ def main():
         max_k,
     )
 
+    # Select the clustering algorithm(s)
     print("\nChoose an algorithm:")
     print("  1. cluster_maker K-means")
     print("  2. scikit-learn K-means")
     print("  3. Compare both")
     algorithm_choice = ask_int("Algorithm", 3, 1, 3)
 
+    # Prepare the data and display the known generating groups
     X = data[["x", "y"]].to_numpy(dtype=float)
     X_cluster = standardise_features(X)
     true_fig, _ = plot_clusters_2d(
@@ -170,6 +187,7 @@ def main():
         ],
     }[algorithm_choice]
 
+    # Cluster and evaluate the selected data
     for name, algorithm in algorithms:
         labels, centroids = algorithm(X_cluster, k=k, random_state=RANDOM_SEED)
         inertia = compute_inertia(X_cluster, labels, centroids)
@@ -192,6 +210,7 @@ def main():
             title=f"{name}: k={k} (standardised features)",
         )
 
+    # Show the generated and clustered data
     print(
         "\nCompare the generated groups with the predicted clusters. "
         "Try a custom dataset with different centres, point counts, or spreads to see their effects."
