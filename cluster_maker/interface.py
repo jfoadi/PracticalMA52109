@@ -80,7 +80,8 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        # standardise_features(X)
+        X = standardise_features(X) # Making sure that standarised X is passed on instead of the original one
     
 
     # Run clustering
@@ -103,11 +104,16 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    # df["cluster"] = np.sort(labels)
+    df["cluster"] = labels # Sorting is not needed here, the ordering should be preserved for 
+                           # correspondence between labels and data
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, include_index=False)
+        # The test_interface.py is expecting the delimiter to be "," here, which is also the default for csv files
+        # Hence, the argument is removed to maintain the default output
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
