@@ -137,3 +137,27 @@ def sklearn_kmeans(
     labels = model.labels_
     centroids = model.cluster_centers_
     return labels, centroids
+
+#Want to add a function that will be capable of effectively clustering two-dimensional data arranged in regular patterns of points
+def density_based_clustering(X: np.ndarray, eps: float = 0.5, min_samples: int = 5) -> np.ndarray:
+    """
+    Performing density based clustering on two-dimensional data
+
+    Parameters
+    ----------
+    X: ndarray (Array contains the observations)
+    eps: float (The maximum distance between two points)
+    min_samples: int (The minimum number of points in a dense region)
+
+    Returns
+    -------
+    lables: ndarray (Array contains the cluster labels for each point)
+    """
+    from sklearn.cluster import DBSCAN
+
+    if not isinstance(X, np.ndarray):
+        raise TypeError("X must be a NumPy array.")
+
+    model = DBSCAN(eps=eps, min_samples=min_samples)
+    labels = model.fit_predict(X)
+    return labels
