@@ -4,6 +4,8 @@
 ## November 2025
 ###
 
+"""Functions to export data to csv files or to formatted text."""
+
 from __future__ import annotations
 
 from typing import Union, TextIO

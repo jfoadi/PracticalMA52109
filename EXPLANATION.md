@@ -14,21 +14,21 @@ The original lines were kept in the script as comments (`#`), with the corrected
 
 | Line (corrected file) | Original code | Corrected code |
 |---|---|---|
-| 49 | `Z = pca.fit_transform(X)` | `Z = pca.fit_transform(X_std)` |
-| 56 | `indices = np.argsort(pca.explained_variance_ratio_)` | `indices = np.argsort(pca.explained_variance_ratio_)[::-1]` |
-| 63 | `labels, centroids = kmeans(X_std, k=3, random_state=42)` | `labels, centroids = kmeans(Z_reduced, k=3, random_state=42)` |
-| 70 | `plt.scatter(..., c=range(len(labels)), ...)` | `plt.scatter(..., c=labels, ...)` |
-| 77 | (missing) | `plt.legend()` added |
+| 51 | `Z = pca.fit_transform(X)` | `Z = pca.fit_transform(X_std)` |
+| 58 | `indices = np.argsort(pca.explained_variance_ratio_)` | `indices = np.argsort(pca.explained_variance_ratio_)[::-1]` |
+| 65 | `labels, centroids = kmeans(X_std, k=3, random_state=42)` | `labels, centroids = kmeans(Z_reduced, k=3, random_state=42)` |
+| 72 | `plt.scatter(..., c=range(len(labels)), ...)` | `plt.scatter(..., c=labels, ...)` |
+| 79 | (missing) | `plt.legend()` added |
 
 ### 2. What was wrong and how it was fixed
 
 The script ran without errors, but it did not do what its header describes.
 
-1. **PCA on the wrong data (line 49).** The header says PCA is applied to the standardised data. The script used the raw array `X`. It now uses `X_std`, so all four features have the same scale.
-2. **Wrong components kept (line 56).** `np.argsort` sorts from smallest to largest, so `indices[:2]` picked the two components explaining the *least* variance. For this dataset those two explain only about 0.4% of the variance together (0.25% and 0.11%), so the plot showed noise. Reversing the order with `[::-1]` selects the two components that explain the most variance (51% and 48%).
-3. **K-means on the wrong data (line 63).** The header says K-means is applied to the reduced dataset. The script clustered the four standardised features, so the centroids had four coordinates and were drawn at the wrong places on the PC1/PC2 axes. K-means now runs on `Z_reduced`, so the centroids live in the same 2D space as the plotted points.
-4. **Colours (line 70).** `c=range(len(labels))` coloured every point by its row number, giving a colour gradient with no link to the clusters. It now uses `c=labels`, so each point has the colour of its cluster.
-5. **Legend (line 77).** The centroids were given `label='Centroids'`, but `plt.legend()` was never called, so the label never appeared. It was added.
+1. **PCA on the wrong data (line 51).** The header says PCA is applied to the standardised data. The script used the raw array `X`. It now uses `X_std`, so all four features have the same scale.
+2. **Wrong components kept (line 58).** `np.argsort` sorts from smallest to largest, so `indices[:2]` picked the two components explaining the *least* variance. For this dataset those two explain only about 0.4% of the variance together (0.25% and 0.11%), so the plot showed noise. Reversing the order with `[::-1]` selects the two components that explain the most variance (51% and 48%).
+3. **K-means on the wrong data (line 65).** The header says K-means is applied to the reduced dataset. The script clustered the four standardised features, so the centroids had four coordinates and were drawn at the wrong places on the PC1/PC2 axes. K-means now runs on `Z_reduced`, so the centroids live in the same 2D space as the plotted points.
+4. **Colours (line 72).** `c=range(len(labels))` coloured every point by its row number, giving a colour gradient with no link to the clusters. It now uses `c=labels`, so each point has the colour of its cluster.
+5. **Legend (line 79).** The centroids were given `label='Centroids'`, but `plt.legend()` was never called, so the label never appeared. It was added.
 
 After the corrections the script was run again. The plot shows three well separated groups of 100 points, each with its centroid at its centre.
 

@@ -133,6 +133,7 @@ def create_data(session: Dict[str, Any]) -> None:
     session["n_groups"] = n_groups
     session["spread"] = spread
     print(f"\nCreated {n_points} points around {n_groups} centres, spread {spread}.")
+    print("(The same choices always give the same points: the random seed is fixed.)")
 
     plt.figure(figsize=(7, 6))
     plt.scatter(session["X"][:, 0], session["X"][:, 1], s=15)

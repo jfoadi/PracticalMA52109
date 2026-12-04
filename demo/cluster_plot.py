@@ -18,6 +18,8 @@
 ##    according to cluster membership.
 ##
 
+"""Demo: standardise, reduce with PCA, cluster with K-means and plot (see header)."""
+
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt

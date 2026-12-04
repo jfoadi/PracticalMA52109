@@ -4,6 +4,8 @@
 ## November 2025
 ###
 
+"""High-level interface: run_clustering() performs the whole clustering workflow."""
+
 from __future__ import annotations
 
 from typing import Dict, Any, List, Optional
