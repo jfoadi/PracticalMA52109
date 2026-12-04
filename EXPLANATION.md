@@ -28,3 +28,26 @@ them, projects them onto the two principal components that explain the most
 variance, and applies three-cluster K-means in that reduced space. It displays
 the observations coloured by their cluster and marks the matching K-means
 centroids with red crosses.
+
+## Task 4: Effect of dispersion on K-means cluster area
+
+`demo/cluster_experiment.py` builds three fixed two-dimensional centres with
+`dataframe_builder`, simulates 240 points at each of eight Gaussian spread
+values (0.25 to 2.00), and applies the package's manual K-means with `k=3`.
+For every assigned cluster, it calculates a convex hull using
+`scipy.spatial.ConvexHull`; the measured area is the sum of the three hull
+areas. The script repeats each spread setting 12 times and plots the mean total
+area with one standard deviation of repeat-to-repeat variation. It also plots
+example low- and high-spread datasets with their hull boundaries.
+
+The mean summed hull area increased at every tested spread, from **4.32 square
+units** at spread 0.25 to **147.34 square units** at spread 2.00. The full
+sequence of means was 4.32, 13.89, 27.02, 47.06, 70.55, 92.81, 118.72, and
+147.34 square units. This supports the expected result: as the points are
+generated farther from their centres, K-means clusters occupy larger areas.
+At the widest spreads, the generated groups overlap more, while K-means still
+assigns every point to one of three clusters. The hull area measures the outer
+boundary around assigned points, so it can be influenced by extreme points
+and does not measure density or the true generating region. The repeated runs
+and error bars show some variation due to random simulation and centroid
+initialisation.
