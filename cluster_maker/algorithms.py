@@ -137,3 +137,49 @@ def sklearn_kmeans(
     labels = model.labels_
     centroids = model.cluster_centers_
     return labels, centroids
+
+
+
+def distance_clustering(X: np.ndarray, threshold: float = 0.08) -> np.ndarray:
+    """
+    Group observations connected by distances below a threshold.
+
+    Returns a cluster label for each observation.
+    """
+    if not isinstance(X, np.ndarray):
+        raise TypeError("X must be a NumPy array.")
+    if X.ndim != 2 or len(X) == 0:
+        raise ValueError("X must be a non-empty 2D array.")
+    if threshold <= 0:
+        raise ValueError("threshold must be positive.")
+
+    n = len(X)
+    labels = np.full(n, -1, dtype=int)
+    cluster_id = 0
+
+    for i in range(n):
+        if labels[i] != -1:
+            continue
+
+        # Start a new cluster and explore nearby observations.
+        labels[i] = cluster_id
+        queue = [i]
+        position = 0
+
+        while position < len(queue):
+            current = queue[position]
+            position += 1
+
+            # Find all observations within the distance threshold.
+            distances = np.linalg.norm(X - X[current], axis=1)
+            neighbours = np.where(
+                (distances <= threshold) & (labels == -1)
+            )[0]
+
+            for neighbour in neighbours:
+                labels[neighbour] = cluster_id
+                queue.append(neighbour)
+
+        cluster_id += 1
+
+    return labels

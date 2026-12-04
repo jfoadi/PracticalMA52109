@@ -49,3 +49,10 @@ We want to investigate how the dispersion of simulated two-dimensional data affe
 We can see that increasing the dispersion leads to an increase in the mean cluster area. At a standard deviation of 0.5, the mean area was approximately 4.00, compared with 126.36 at a standard deviation of 3.0. The relationship is not linear, as the area increases more rapidly at higher dispersion levels. We can expect that because increasing the standard deviation spreads observations in both dimensions, resulting in larger areas.
 
 The experiment uses one simulated dataset for each dispersion level, so the results may vary with a different random seed. Repeating the simulations would provide a more reliable estimate of the relationship.
+
+
+
+# Task 5 – Clustering difficult datasets
+
+We implemented a distance-based clustering algorithm in algorithms.py. The algorithm groups observations based on whether they are connected through neighbouring points within a specified distance threshold. Unlike K-means, this method does not require us to specify the number of clusters in advance. Instead, it identifies groups by exploring the connections between observations. We tested the algorithm on two datasets containing 600 and 1,200 observations respectively, using a distance threshold of 0.08. The algorithm identified 6 clusters in the first dataset and 12 in the second. The resulting plots show that the identified clusters correspond to the distinct groups visible in the data.
+
