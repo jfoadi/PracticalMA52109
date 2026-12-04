@@ -124,9 +124,24 @@ Their appears to be a non-linear relationship between the mean cluster area and 
 ### Graphical Results
 
 ![Effect of Data Dispersion on Cluster Area](demo/cluster_experiment.png)
-
 *Figure 1: Relationship between standard deviation and mean cluster area.*
 
 ### Conclusion
 
 The experiment therefore demonstrates that increasing data dispersion increases the area occupied by the identified clusters. Repeating the experiment with different random seeds could provide more reliable conclusions.
+
+
+
+# Task 5: Clustering Difficult Datasets
+
+In task 5, we perform single-linkage clustering using NumPy and a minimum spanning tree. The algorithm connects neighbouring points and removes longer connections to identify separate clusters.
+
+Unlike K-means, this approach identifies clusters based on connectivity rather than distance from centroids. It also estimates the number of clusters automatically, making it applicable to similar datasets without requiring a predefined number of clusters. It is particularly useful for the difficult datasets since they contain regularly arranged groups with relatively small distances between points within each group and larger distances between neighbouring groups.
+
+The original and clustered datasets are displayed side by side to demonstrate the effectiveness of the algorithm(Figure 2 and Figure 3, respectively).It can be observed that the algorithm is successful in accurately identifying all the clusters effectively. However, overlapping groups and outliers may affect its performance.
+
+![Difficult Dataset 01](demo/difficult_data01.png)
+*Figure 2: Single-linkage clustering on difficult dataset 1.*
+
+![Difficult Dataset 02](demo/difficult_data02.png)
+*Figure 3: Single-linkage clustering on difficult dataset 2*
