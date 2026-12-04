@@ -30,6 +30,7 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    density_clustering,
 )
 
 # --- Evaluation ---
@@ -69,6 +70,7 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
+    "density_clustering",
 
     # Evaluation
     "compute_inertia",
