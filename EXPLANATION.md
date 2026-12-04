@@ -17,3 +17,10 @@ the same colour(based on the label) by changing 'c=range(len(labels))' to 'c=lab
 
 Overall the script takes an input of a dataset containing 4 features, it then standardises the data, does PCA to reduce the number of features from 4 to 2 and performs k-means clustering.
 Finally it plots a 2D scatter graph of the data with the 3 centroids highlighted and the points of each cluster all of the same colour. 
+
+
+
+QUESTION 4
+
+The graph shows that average cluster area increases as dispersion increases. Higher dispersion causes data points to spread further from their cluster centres, leading to larger cluster areas. 
+This is only a brief experiment with k=3 fixed but the graph is consistant for each dispersion and logically it does make sense that more spread out points should lead to greater cluster areas.
