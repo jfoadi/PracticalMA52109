@@ -81,6 +81,13 @@ The expected output is a two-dimensional scatter plot displaying three colour-co
 
 ## Theory
 
+### K-means Clustering
+
+K-means is an unsupervised learning algorithm that groups data into `k` clusters by repeatedly assigning points to their nearest centroid point and updating the centroids until convergence or the iteration limit is reached. In this experiment, `k=3` was used to identify clusters and calculate their convex hull areas.
+
+### Convex Hull Area
+
+A convex hull is the smallest convex polygon that encloses all the data points in a cluster. It provides a useful measure of the area occupied by each cluster. In this experiment, `ConvexHull` from `scipy.spatial` was used to construct the polygon, and `hull.volume` was used to calculate its enclosed area, since the data are two-dimensional. As dispersion increases, the points become more widely distributed, generally resulting in larger convex hull areas. However, this method is sensitive to outliers.
 
 ## Experimental Method
 
