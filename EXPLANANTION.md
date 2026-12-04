@@ -76,3 +76,7 @@ The corrected script now performs the analysis described in its header:
 5. Plots the observations in the plane of the first two principal components,
    coloured by cluster membership, with the three centroids marked in red and
    identified in a legend.
+
+   
+
+# Task 4: Effect of Dispersion on the Area of K-means Clusters
