@@ -1,3 +1,18 @@
+###
+## cluster_maker: interactive demonstration
+## Hannah Cossins - University of Bath
+## December 2026
+##
+## A menu-driven introduction to clustering for students with no previous
+## knowledge of it. Users create their own dataset, choose how to cluster it,
+## and see the consequences of their choices in printed results and plots.
+##
+## Uses the cluster_maker modules: dataframe_builder, data_analyser,
+## preprocessing, algorithms, evaluation and plotting_clustered.
+##
+## Run from the project root:   python demo/interactive_demo.py
+###
+
 from __future__ import annotations
 
 import os
