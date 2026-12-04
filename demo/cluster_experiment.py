@@ -106,8 +106,7 @@ def main() -> None:
     output_path = Path(__file__).resolve().parent / "cluster_dispersion_experiment.png"
     fig.savefig(output_path, dpi=160)
     print(f"\nGraph saved to {output_path.relative_to(PROJECT_ROOT)}")
-    if "agg" not in plt.get_backend().lower():
-        plt.show()
+    plt.show()
     plt.close(fig)
 
 
