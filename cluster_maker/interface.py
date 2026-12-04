@@ -51,9 +51,11 @@ def run_clustering(
     k : int, default 3
         Number of clusters.
     standardise : bool, default True
+        If True, scale each feature to zero mean and unit variance before clustering.
     output_path : str or None, default None
         If provided, the input data with cluster labels will be saved to this CSV.
     random_state : int or None, default None
+        Seed for the random centroid initialisation, for reproducible results.
     compute_elbow : bool, default False
         If True, compute inertia for multiple k values.
     elbow_k_values : list of int or None, default None
@@ -80,8 +82,7 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
-    
+        X = standardise_features(X)
 
     # Run clustering
     if algorithm == "kmeans":
@@ -103,11 +104,11 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    df["cluster"] = labels
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, delimiter=",", include_index=False)
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
