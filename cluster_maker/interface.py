@@ -80,7 +80,9 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        # standardise_features(X) # the standardised features are not assigned to any variable,
+        # and thus interface.py uses the same X as before, without standardisation, causing the Assertion Error.
+        X = standardise_features(X)  # Assign the result of standardisation back to X 
     
 
     # Run clustering
@@ -103,11 +105,16 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    # df["cluster"] = np.sort(labels) # sorting the labels changes the cluster assignments.
+    # The test_interface.py expects the labels to match the original clustering output,
+    #  thus causing the Assertion error.
+    df["cluster"] = labels  # Assign the original labels to maintain correct cluster assignments.
+
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # export_to_csv(df, output_path, delimiter=";", include_index=False) # test_interface.py expects a comma instead of a semicolon, causing the Assertion error.
+        export_to_csv(df, output_path, delimiter=",", include_index = False)  # Use comma as delimiter
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")

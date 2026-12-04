@@ -30,6 +30,7 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    single_linkage
 )
 
 # --- Evaluation ---
@@ -69,7 +70,7 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
-
+    "single_linkage",
     # Evaluation
     "compute_inertia",
     "silhouette_score_sklearn",
