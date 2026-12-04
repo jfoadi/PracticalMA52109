@@ -27,4 +27,5 @@ Line numbers refer to the original script.
 - Reads X1 to X4 from the CSV given on the command line (default `data/demo_data.csv`) and standardises them.
 - Projects the data onto the first two principal components, which together explain 99.6% of the variance (51.2% and 48.5%).
 - Clusters the projected data with the package's K-means (k = 3), giving three clusters of 100 points each.
+- Prints each step with the explained variance, the cluster sizes and a conclusion.
 - Saves a PC1/PC2 scatter plot coloured by cluster, with the centroids marked, to `demo_output/cluster_plot/cluster_plot.png`.
