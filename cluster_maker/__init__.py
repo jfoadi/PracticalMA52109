@@ -30,7 +30,11 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    kmeans_plusplus_init,
+    multistart_kmeans,
+    auto_kmeans,
 )
+
 
 # --- Evaluation ---
 from .evaluation import (
@@ -69,6 +73,9 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
+    "kmeans_plusplus_init",
+    "multistart_kmeans",
+    "auto_kmeans",
 
     # Evaluation
     "compute_inertia",
