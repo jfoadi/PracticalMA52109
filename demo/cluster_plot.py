@@ -18,6 +18,7 @@
 ##    according to cluster membership.
 ##
 
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
@@ -40,10 +41,14 @@ if __name__ == "__main__":
     # Standardise features
     X_std = standardise_features(X)
     
-    # Perform principal component analysis and retain the two principal components
-    pca = PCA(n_components=2)
-    Z_reduced = pca.fit_transform(X_std)
+    # Perform principal component analysis and "rotate" components
+    pca = PCA(n_components=4)
+    Z = pca.fit_transform(X_std)
     
+    # Select principal components
+
+    Z_reduced = Z[:, :2]
+
     # K-means clustering
     labels, centroids = kmeans(Z_reduced, k=3, random_state=42)
     
