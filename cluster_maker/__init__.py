@@ -30,6 +30,11 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    init_centroids_plusplus,
+    robust_kmeans,
+    select_k_silhouette,
+    auto_kmeans,
+    affinity_propagation,
 )
 
 # --- Evaluation ---
@@ -37,10 +42,16 @@ from .evaluation import (
     compute_inertia,
     silhouette_score_sklearn,
     elbow_curve,
+    adjusted_rand_index,
 )
 
 # --- Plotting ---
-from .plotting_clustered import plot_clusters_2d, plot_elbow
+from .plotting_clustered import (
+    plot_clusters_2d,
+    plot_elbow,
+    plot_silhouette_by_k,
+    plot_cluster_comparison,
+)
 
 # --- High-level interface ---
 from .interface import run_clustering
@@ -69,15 +80,23 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
+    "init_centroids_plusplus",
+    "robust_kmeans",
+    "select_k_silhouette",
+    "auto_kmeans",
+    "affinity_propagation",
 
     # Evaluation
     "compute_inertia",
     "silhouette_score_sklearn",
     "elbow_curve",
+    "adjusted_rand_index",
 
     # Plotting
     "plot_clusters_2d",
     "plot_elbow",
+    "plot_silhouette_by_k",
+    "plot_cluster_comparison",
 
     # High-level orchestration
     "run_clustering",

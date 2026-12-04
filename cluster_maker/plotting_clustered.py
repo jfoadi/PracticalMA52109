@@ -6,10 +6,17 @@
 
 from __future__ import annotations
 
-from typing import List, Tuple, Optional
+from typing import Dict, List, Tuple, Optional
 
 import numpy as np
 import matplotlib.pyplot as plt
+
+
+def _cluster_cmap(labels: np.ndarray) -> str:
+    """
+    Qualitative colour map with enough distinct colours for the clusters.
+    """
+    return "tab10" if len(np.unique(labels)) <= 10 else "tab20"
 
 
 def plot_clusters_2d(
@@ -36,7 +43,7 @@ def plot_clusters_2d(
         raise ValueError("X must have at least 2 features for a 2D plot.")
 
     fig, ax = plt.subplots()
-    scatter = ax.scatter(X[:, 0], X[:, 1], c=labels, cmap="tab10", alpha=0.9)
+    scatter = ax.scatter(X[:, 0], X[:, 1], c=labels, cmap=_cluster_cmap(labels), alpha=0.9)
 
     if centroids is not None:
         # Get the colormap used for clusters
@@ -96,3 +103,84 @@ def plot_elbow(
     ax.grid(True)
     fig.tight_layout()
     return fig, ax
+
+
+def plot_silhouette_by_k(
+    scores: Dict[int, float],
+    best_k: Optional[int] = None,
+    title: str = "Silhouette score by number of clusters",
+) -> Tuple[plt.Figure, plt.Axes]:
+    """
+    Bar chart of silhouette score against the number of clusters.
+
+    Parameters
+    ----------
+    scores : dict
+        Mapping from k to silhouette score, as returned by select_k_silhouette.
+    best_k : int or None
+        If given, this bar is highlighted and labelled.
+    title : str
+
+    Returns
+    -------
+    fig, ax : matplotlib Figure and Axes
+    """
+    k_values = sorted(scores)
+    colours = ["tab:orange" if k == best_k else "tab:blue" for k in k_values]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    ax.bar(k_values, [scores[k] for k in k_values], color=colours)
+    if best_k is not None:
+        ax.annotate(f"k = {best_k}\n{scores[best_k]:.3f}", (best_k, scores[best_k]),
+                    ha="center", va="bottom", fontsize=9)
+    ax.set_xlabel("Number of clusters (k)")
+    ax.set_ylabel("Silhouette score")
+    ax.set_xticks(k_values)
+    ax.tick_params(axis="x", labelsize=7)
+    ax.set_ylim(0, 1.05)
+    ax.set_title(title)
+    fig.tight_layout()
+    return fig, ax
+
+
+def plot_cluster_comparison(
+    X: np.ndarray,
+    panels: Dict[str, Optional[np.ndarray]],
+    title: Optional[str] = None,
+) -> Tuple[plt.Figure, np.ndarray]:
+    """
+    Side-by-side 2D scatter plots of the same data under different clusterings.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        Only the first two features are plotted.
+    panels : dict
+        Mapping from panel title to labels (ndarray of shape (n_samples,)), or
+        to None for the unclustered data.
+    title : str or None
+        Figure title.
+
+    Returns
+    -------
+    fig : matplotlib Figure
+    axes : ndarray of matplotlib Axes
+    """
+    if X.shape[1] < 2:
+        raise ValueError("X must have at least 2 features for a 2D plot.")
+    if not panels:
+        raise ValueError("panels must contain at least one entry.")
+
+    fig, axes = plt.subplots(1, len(panels), figsize=(4 * len(panels), 4.4), squeeze=False)
+    for ax, (panel_title, labels) in zip(axes[0], panels.items()):
+        if labels is None:
+            ax.scatter(X[:, 0], X[:, 1], s=8, color="grey")
+        else:
+            ax.scatter(X[:, 0], X[:, 1], c=labels, s=8, cmap=_cluster_cmap(labels))
+        ax.set_title(panel_title, fontsize=10)
+        ax.set_xlabel("Feature 1")
+        ax.set_ylabel("Feature 2")
+        ax.set_aspect("equal")
+    if title:
+        fig.suptitle(title)
+    fig.tight_layout()
+    return fig, axes[0]
