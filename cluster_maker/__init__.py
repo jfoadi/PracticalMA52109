@@ -52,6 +52,11 @@ from .plotting_clustered import (
     plot_elbow,
     plot_silhouette_by_k,
     plot_cluster_comparison,
+    cluster_colour,
+    save_figure,
+    plot_stretch_view,
+    plot_methods_grid,
+    plot_ari_by_method,
 )
 
 # --- High-level interface ---
@@ -100,6 +105,11 @@ __all__ = [
     "plot_elbow",
     "plot_silhouette_by_k",
     "plot_cluster_comparison",
+    "cluster_colour",
+    "save_figure",
+    "plot_stretch_view",
+    "plot_methods_grid",
+    "plot_ari_by_method",
 
     # High-level orchestration
     "run_clustering",
