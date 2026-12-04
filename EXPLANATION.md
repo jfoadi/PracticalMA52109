@@ -87,10 +87,24 @@ Both methods number clusters by position, so repeated runs give identical labels
 
 The two methods choose k in unrelated ways (a silhouette scan and message passing), yet they produce identical partitions. `auto_kmeans` also gives the same result for 5 further seeds. During development, both methods were also tested on synthetic square and hexagonal lattices of 9 to 25 blobs. Every lattice was recovered with ARI of at least 0.96. In the hardest case, 25 hexagonal blobs that almost touch, `affinity_propagation` found 25 clusters and `auto_kmeans` found 26. The methods rely on compact, similar-sized groups. Elongated or ring-shaped clusters would need a different approach.
 
+## The hidden structure: a stretched square grid
+
+Every blob in a file has the same elliptical shape. The blobs of `difficult_data01` are stretched 1.54 times along about 79 degrees, and those of `difficult_data02` 1.72 times along about 43 degrees. Undoing that one linear stretch turns both files into square grids of round blobs (2 x 3 and 3 x 4). The second-nearest centres are then 1.41 times as far as the nearest, the diagonal of a square. Here the stretch is mild and the blobs are far apart, so all methods succeed. With closer blobs and a stronger stretch, clustering the raw coordinates splits or merges blobs along the stretched direction. `standardise_features` cannot help, because it rescales x and y separately and so cannot undo a stretch along a diagonal.
+
+`destretch_clustering` therefore works in a loop. It starts from `affinity_propagation`, whose clusters may be over-split but lie inside single blobs. From those clusters it estimates the shared blob shape (the pooled within-cluster covariance) and maps the data so that the blobs become round. It then re-clusters, and repeats until the estimated stretch settles. The final clustering is done on the corrected data, and centroids are reported in the original coordinates. It is available through `run_clustering(algorithm="destretch")`. On synthetic 3 x 4 grids built with `simulate_data` and then stretched (ARI against the true blobs):
+
+| Spacing / blob std | Stretch (estimated) | auto_kmeans | affinity_propagation | destretch_clustering |
+|---|---|---|---|---|
+| 6 | 4 (3.94) | 0.88 | 0.67 (k = 20) | 1.00 |
+| 6 | 8 (7.87) | 0.14 (k = 2) | 0.57 (k = 15) | 1.00 |
+| 5 | 4 (4.01) | 0.13 (k = 2) | 0.60 (k = 20) | 0.96 |
+
+The method assumes that all clusters share one shape. Clusters with different shapes or orientations would need a model with one covariance per cluster, such as a Gaussian mixture.
+
 ## How to run
 
 ```
 python demo/cluster_difficult.py
 ```
 
-Two figures per dataset are saved in `demo_output/cluster_difficult/`.
+Three figures per dataset are saved in `demo_output/cluster_difficult/`. Start with `*_00_raw_and_destretched.png`, which shows the raw data next to the de-stretched square grid.

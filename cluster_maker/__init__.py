@@ -16,7 +16,7 @@ Allowed libraries:
 """
 
 # --- Data generation & basic analysis ---
-from .dataframe_builder import define_dataframe_structure, simulate_data
+from .dataframe_builder import define_dataframe_structure, simulate_data, distort_clusters
 from .data_analyser import calculate_descriptive_statistics, calculate_correlation
 from .data_exporter import export_to_csv, export_formatted
 
@@ -35,6 +35,7 @@ from .algorithms import (
     select_k_silhouette,
     auto_kmeans,
     affinity_propagation,
+    destretch_clustering,
 )
 
 # --- Evaluation ---
@@ -61,6 +62,7 @@ __all__ = [
     # Data generation
     "define_dataframe_structure",
     "simulate_data",
+    "distort_clusters",
 
     # Analysis
     "calculate_descriptive_statistics",
@@ -85,6 +87,7 @@ __all__ = [
     "select_k_silhouette",
     "auto_kmeans",
     "affinity_propagation",
+    "destretch_clustering",
 
     # Evaluation
     "compute_inertia",

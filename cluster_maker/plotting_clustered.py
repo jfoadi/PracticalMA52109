@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Tuple, Optional
+from typing import Dict, List, Tuple, Optional, Union
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -144,11 +144,13 @@ def plot_silhouette_by_k(
 
 def plot_cluster_comparison(
     X: np.ndarray,
-    panels: Dict[str, Optional[np.ndarray]],
+    panels: Dict[str, Union[Optional[np.ndarray], Tuple[np.ndarray, Optional[np.ndarray]]]],
     title: Optional[str] = None,
 ) -> Tuple[plt.Figure, np.ndarray]:
     """
     Side-by-side 2D scatter plots of the same data under different clusterings.
+
+    Each panel has an equal scale on both axes, so shapes are not distorted.
 
     Parameters
     ----------
@@ -156,7 +158,8 @@ def plot_cluster_comparison(
         Only the first two features are plotted.
     panels : dict
         Mapping from panel title to labels (ndarray of shape (n_samples,)), or
-        to None for the unclustered data.
+        to None for the unclustered data. A (data, labels) pair plots other
+        coordinates of the same samples in that panel, e.g. transformed data.
     title : str or None
         Figure title.
 
@@ -171,11 +174,12 @@ def plot_cluster_comparison(
         raise ValueError("panels must contain at least one entry.")
 
     fig, axes = plt.subplots(1, len(panels), figsize=(4 * len(panels), 4.4), squeeze=False)
-    for ax, (panel_title, labels) in zip(axes[0], panels.items()):
+    for ax, (panel_title, content) in zip(axes[0], panels.items()):
+        data, labels = content if isinstance(content, tuple) else (X, content)
         if labels is None:
-            ax.scatter(X[:, 0], X[:, 1], s=8, color="grey")
+            ax.scatter(data[:, 0], data[:, 1], s=8, color="grey")
         else:
-            ax.scatter(X[:, 0], X[:, 1], c=labels, s=8, cmap=_cluster_cmap(labels))
+            ax.scatter(data[:, 0], data[:, 1], c=labels, s=8, cmap=_cluster_cmap(labels))
         ax.set_title(panel_title, fontsize=10)
         ax.set_xlabel("Feature 1")
         ax.set_ylabel("Feature 2")

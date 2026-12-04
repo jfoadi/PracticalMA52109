@@ -7,10 +7,14 @@
 Cluster data made of blobs placed on a regular pattern, where plain K-means
 struggles, and show that the two new algorithms in cluster_maker succeed.
 
-For each dataset the script compares three methods:
+Each dataset turns out to be a square grid of round blobs that has been
+stretched by one linear transformation. For each dataset the script compares:
   - kmeans: the package K-means with one random start, given the correct k;
   - auto_kmeans: k-means++ starts with restarts, k chosen by silhouette score;
-  - affinity_propagation: exemplar-based, the number of clusters emerges itself.
+  - affinity_propagation: exemplar-based, the number of clusters emerges itself;
+  - destretch_clustering: estimates and undoes the shared stretch, then clusters.
+A final step stretches synthetic grids further to show where undoing the
+stretch becomes necessary.
 Agreement between clusterings is measured with the adjusted Rand index (ARI):
 1 means the same partition, about 0 means unrelated partitions.
 
@@ -32,8 +36,9 @@ matplotlib.use("Agg")  # save figures to file without opening windows
 import matplotlib.pyplot as plt
 
 from cluster_maker import (adjusted_rand_index, affinity_propagation, auto_kmeans,
-                           kmeans, plot_cluster_comparison, plot_silhouette_by_k,
-                           robust_kmeans, select_k_silhouette)
+                           destretch_clustering, kmeans, plot_cluster_comparison,
+                           plot_silhouette_by_k, robust_kmeans, select_k_silhouette,
+                           simulate_data)
 
 DEFAULT_INPUTS = [os.path.join("data", "difficult_data01.csv"),
                   os.path.join("data", "difficult_data02.csv")]
@@ -43,6 +48,7 @@ RANDOM_STATE = 0
 N_BASELINE_SEEDS = 20
 N_STABILITY_SEEDS = 5
 SAME_PARTITION = 0.99  # ARI above which two clusterings count as the same
+STRETCH_TESTS = [(6.0, 4.0, 30.0), (6.0, 8.0, 70.0), (5.0, 4.0, 30.0)]  # (spacing/std, stretch, angle)
 
 
 # ---------------------------------------------------------------- helpers
@@ -79,6 +85,50 @@ def load_points(path: str) -> np.ndarray:
 
 
 # ---------------------------------------------------------------- computation
+def grid_spacing_ratio(points: np.ndarray, labels: np.ndarray) -> float:
+    """Typical distance to the second-nearest ring of cluster centres over the nearest spacing.
+
+    About 1.41 (the diagonal of a square) for a square grid and 1.73 for a
+    triangular one.
+    """
+    centres = np.array([points[labels == c].mean(axis=0) for c in np.unique(labels)])
+    dist = np.linalg.norm(centres[:, None] - centres[None], axis=2)
+    np.fill_diagonal(dist, np.inf)
+    side = dist.min()
+    farther = np.where(dist > 1.2 * side, dist, np.inf).min(axis=1)
+    return float(np.median(farther[np.isfinite(farther)]) / side)
+
+
+def stretched_grid(spacing: float, stretch: float, angle_deg: float) -> tuple[np.ndarray, np.ndarray]:
+    """3 x 4 grid of unit-std blobs (simulate_data), stretched along angle_deg; returns X, true labels."""
+    centres = pd.DataFrame([[i * spacing, j * spacing] for i in range(3) for j in range(4)],
+                           columns=["x", "y"])
+    data = simulate_data(centres, n_points=960, cluster_std=1.0, random_state=RANDOM_STATE)
+    a = np.radians(angle_deg)
+    rotation = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+    stretch_map = rotation @ np.diag([stretch, 1.0]) @ rotation.T
+    return data[["x", "y"]].to_numpy() @ stretch_map.T, data["true_cluster"].to_numpy()
+
+
+def robustness_table() -> pd.DataFrame:
+    """ARI of each method against the true blobs on more strongly stretched grids."""
+    rows = []
+    for spacing, stretch, angle in STRETCH_TESTS:
+        X, truth = stretched_grid(spacing, stretch, angle)
+        labels_auto, _ = auto_kmeans(X, random_state=RANDOM_STATE)
+        labels_ap, _ = affinity_propagation(X)
+        labels_ds, centroids_ds, info = destretch_clustering(X, return_info=True)
+        rows.append({
+            "spacing/std": spacing, "stretch": stretch, "estimated": info["stretch"],
+            "auto_kmeans": f"{adjusted_rand_index(truth, labels_auto):.2f} (k={labels_auto.max() + 1})",
+            "affinity": f"{adjusted_rand_index(truth, labels_ap):.2f} (k={labels_ap.max() + 1})",
+            "destretch": f"{adjusted_rand_index(truth, labels_ds):.2f} (k={len(centroids_ds)})",
+            "ari_destretch": adjusted_rand_index(truth, labels_ds),
+            "ari_best_raw": max(adjusted_rand_index(truth, labels_auto), adjusted_rand_index(truth, labels_ap)),
+        })
+    return pd.DataFrame(rows)
+
+
 def analyse(X: np.ndarray) -> Dict:
     """Run the three methods on X and collect every number the report needs.
 
@@ -96,6 +146,8 @@ def analyse(X: np.ndarray) -> Dict:
     labels_ap, centroids_ap = affinity_propagation(X)
     time_ap = time.perf_counter() - start
 
+    labels_ds, centroids_ds, info = destretch_clustering(X, return_info=True)
+
     stability = []
     for seed in range(1, N_STABILITY_SEEDS + 1):
         labels, centroids = auto_kmeans(X, random_state=seed)
@@ -112,6 +164,9 @@ def analyse(X: np.ndarray) -> Dict:
         "labels_auto": labels_auto, "time_auto": time_auto,
         "labels_ap": labels_ap, "k_ap": len(centroids_ap), "time_ap": time_ap,
         "agreement": adjusted_rand_index(labels_auto, labels_ap),
+        "labels_ds": labels_ds, "k_ds": len(centroids_ds), "info": info,
+        "agreement_ds": adjusted_rand_index(labels_auto, labels_ds),
+        "grid_ratio": grid_spacing_ratio(info["whitened"], labels_ds),
         "stability": stability,
         "baseline_ari": np.array([ari for ari, _ in baseline]),
         "worst_ari": worst_ari, "worst_labels": worst_labels,
@@ -140,15 +195,23 @@ def report(name: str, X: np.ndarray, res: Dict, step: int) -> None:
           f"{res['time_ap']:.1f} s")
     print(f"Agreement with auto_kmeans: ARI = {res['agreement']:.3f}")
 
+    info = res["info"]
+    print(f"\nStep {step}.3  destretch_clustering: undo the shared stretch, then cluster")
+    print(f"Every blob is stretched {info['stretch']:.2f}x along {info['angle_deg']:.0f} degrees "
+          f"(estimate settled in {info['rounds']} rounds).")
+    print(f"After undoing it the centres form a square grid: second-neighbour / nearest spacing "
+          f"= {res['grid_ratio']:.2f} (square 1.41, triangular 1.73).")
+    print(f"Found k = {res['k_ds']}; agreement with auto_kmeans: ARI = {res['agreement_ds']:.3f}")
+
     ks = [k_found for k_found, _ in res["stability"]]
     aris = [ari for _, ari in res["stability"]]
-    print(f"\nStep {step}.3  stability of auto_kmeans over {N_STABILITY_SEEDS} more seeds")
+    print(f"\nStep {step}.4  stability of auto_kmeans over {N_STABILITY_SEEDS} more seeds")
     print(f"k found: {sorted(set(ks))}; ARI with the first run: {min(aris):.3f} to {max(aris):.3f}")
 
     base = res["baseline_ari"]
     n_ok = int(np.sum(base >= SAME_PARTITION))
     worst_sizes = np.bincount(res["worst_labels"], minlength=k)
-    print(f"\nStep {step}.4  baseline: package kmeans (one random start) told k = {k}")
+    print(f"\nStep {step}.5  baseline: package kmeans (one random start) told k = {k}")
     print(pd.DataFrame([{
         "seeds": N_BASELINE_SEEDS, "correct": n_ok, "mean ARI": base.mean(),
         "worst ARI": base.min(), "worst run sizes": f"{worst_sizes.min()}-{worst_sizes.max()}",
@@ -156,8 +219,16 @@ def report(name: str, X: np.ndarray, res: Dict, step: int) -> None:
 
 
 def make_figures(stem: str, X: np.ndarray, res: Dict, saved: List[str]) -> None:
-    """Save the silhouette chart and the method comparison for one dataset."""
+    """Save the raw/de-stretched view, the silhouette chart and the method comparison."""
     k = res["best_k"]
+    info = res["info"]
+    fig, _ = plot_cluster_comparison(X, {
+        "Raw data (as in the file)": None,
+        f"After undoing the {info['stretch']:.2f}x stretch\n(units: blob std; clusters from destretch_clustering)":
+            (info["whitened"], res["labels_ds"]),
+    }, title=f"{stem}: a square grid of {res['k_ds']} round blobs, stretched along {info['angle_deg']:.0f} degrees")
+    save_figure(fig, os.path.join(OUTPUT_DIR, f"{stem}_00_raw_and_destretched.png"), saved)
+
     fig, _ = plot_silhouette_by_k(
         res["scores"], best_k=k,
         title=f"{stem}: silhouette is highest at k = {k} ({res['scores'][k]:.3f})")
@@ -168,9 +239,10 @@ def make_figures(stem: str, X: np.ndarray, res: Dict, saved: List[str]) -> None:
         f"kmeans, worst of {N_BASELINE_SEEDS} seeds\n(ARI {res['worst_ari']:.2f})": res["worst_labels"],
         f"auto_kmeans\n(k = {k} chosen by silhouette)": res["labels_auto"],
         f"affinity_propagation\n(k = {res['k_ap']} found, ARI {res['agreement']:.2f})": res["labels_ap"],
+        f"destretch_clustering\n(k = {res['k_ds']} found, ARI {res['agreement_ds']:.2f})": res["labels_ds"],
     }
     fig, _ = plot_cluster_comparison(
-        X, panels, title=f"{stem}: both new methods find the {k} blobs; single-start kmeans can fail")
+        X, panels, title=f"{stem}: all new methods find the {k} blobs; single-start kmeans can fail")
     save_figure(fig, os.path.join(OUTPUT_DIR, f"{stem}_02_method_comparison.png"), saved)
 
 
@@ -178,8 +250,9 @@ def main(args: List[str]) -> None:
     """Analyse each dataset, print the findings and save two figures per dataset.
 
     Figures produced (per dataset):
-      <name>_01_silhouette_by_k.png    silhouette score for each k, chosen k highlighted
-      <name>_02_method_comparison.png  raw data, worst baseline run, auto_kmeans, affinity_propagation
+      <name>_00_raw_and_destretched.png  raw data next to the data with the stretch undone
+      <name>_01_silhouette_by_k.png      silhouette score for each k, chosen k highlighted
+      <name>_02_method_comparison.png    raw data, worst baseline run and the three new methods
     """
     paths = args if args else DEFAULT_INPUTS
     os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -189,7 +262,7 @@ def main(args: List[str]) -> None:
     print_header("Clustering regular patterns of points with cluster_maker")
     print(f"Input files : {', '.join(p.replace(os.sep, '/') for p in paths)}")
     print(f"Outputs     : {SHOWN_DIR}/")
-    print("Each dataset takes a few seconds (several K-means runs per k).")
+    print("The full run takes about a minute (many K-means and message-passing runs).")
 
     for step, path in enumerate(paths, start=1):
         X = load_points(path)
@@ -199,28 +272,42 @@ def main(args: List[str]) -> None:
         make_figures(stem, X, res, saved)
         summary.append({
             "dataset": stem, "points": len(X), "k auto_kmeans": res["best_k"],
-            "k affinity": res["k_ap"], "ARI auto vs affinity": res["agreement"],
+            "k affinity": res["k_ap"], "k destretch": res["k_ds"],
+            "stretch": res["info"]["stretch"],
+            "min ARI with auto_kmeans": min(res["agreement"], res["agreement_ds"]),
             "auto_kmeans stable": "yes" if all(ari >= SAME_PARTITION for _, ari in res["stability"]) else "NO",
             "kmeans correct runs": f"{int(np.sum(res['baseline_ari'] >= SAME_PARTITION))}/{N_BASELINE_SEEDS}",
         })
 
+    print_header(f"Step {len(paths) + 1}: robustness on more strongly stretched grids")
+    print("Synthetic 3 x 4 grids (simulate_data), stretched further and with closer blobs; "
+          "ARI against the true blobs (about 30 s).")
+    robust = robustness_table()
+    print(robust.drop(columns=["ari_destretch", "ari_best_raw"]).round(2).to_string(index=False))
+
     print_header("Summary")
     table = pd.DataFrame(summary)
-    print(table.round(3).to_string(index=False))
+    print(table.round(2).to_string(index=False))
 
     print_header("Conclusion")
     for row in summary:
         print(f"{row['dataset']}: {row['k auto_kmeans']} clusters, because:")
-        print(f"  - auto_kmeans chooses k = {row['k auto_kmeans']} by silhouette and "
-              f"affinity_propagation independently finds k = {row['k affinity']};")
-        print(f"  - the two partitions agree (ARI = {row['ARI auto vs affinity']:.3f});")
+        print(f"  - auto_kmeans chooses k = {row['k auto_kmeans']} by silhouette; affinity_propagation "
+              f"finds k = {row['k affinity']} and destretch_clustering k = {row['k destretch']}, without being told k;")
+        print(f"  - the data are a square grid stretched {row['stretch']:.2f}x, mild enough "
+              "for all three new methods;")
+        print(f"  - both partitions match auto_kmeans (lowest ARI = {row['min ARI with auto_kmeans']:.3f});")
         print(f"  - auto_kmeans gives the same answer for every seed tried: {row['auto_kmeans stable']};")
         print(f"  - plain kmeans, even told the right k, is correct in only "
               f"{row['kmeans correct runs']} random starts.")
+    print(f"On the more strongly stretched grids, destretch_clustering reaches ARI "
+          f"{robust['ari_destretch'].min():.2f} to {robust['ari_destretch'].max():.2f}, while the better "
+          f"of auto_kmeans and affinity_propagation reaches only {robust['ari_best_raw'].min():.2f} to "
+          f"{robust['ari_best_raw'].max():.2f}.")
     print("\nSaved files:")
     for path in saved:
         print(f"  - {path}")
-    print(f"Start with {saved[1]}.")
+    print(f"Start with {saved[0]}.")
 
 
 if __name__ == "__main__":
