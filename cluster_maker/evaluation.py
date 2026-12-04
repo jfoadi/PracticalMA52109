@@ -92,3 +92,46 @@ def elbow_curve(
         inertia_dict[k] = inertia
 
     return inertia_dict
+
+
+def adjusted_rand_index(
+    labels_a: np.ndarray,
+    labels_b: np.ndarray,
+) -> float:
+    """
+    Agreement between two clusterings of the same samples (adjusted Rand index).
+
+    Counts the pairs of samples that both clusterings put together or both put
+    apart, corrected for the agreement expected by chance. The cluster numbering
+    does not matter: identical partitions score 1, unrelated ones about 0.
+
+    Parameters
+    ----------
+    labels_a : ndarray of shape (n_samples,)
+    labels_b : ndarray of shape (n_samples,)
+
+    Returns
+    -------
+    ari : float
+    """
+    labels_a = np.asarray(labels_a)
+    labels_b = np.asarray(labels_b)
+    if labels_a.shape != labels_b.shape or labels_a.ndim != 1:
+        raise ValueError("labels_a and labels_b must be 1D arrays of the same length.")
+
+    _, a_idx = np.unique(labels_a, return_inverse=True)
+    _, b_idx = np.unique(labels_b, return_inverse=True)
+    contingency = np.zeros((a_idx.max() + 1, b_idx.max() + 1))
+    np.add.at(contingency, (a_idx, b_idx), 1)
+
+    def pairs(counts: np.ndarray) -> float:
+        return float(np.sum(counts * (counts - 1) / 2))
+
+    index = pairs(contingency)
+    pairs_a = pairs(contingency.sum(axis=1))
+    pairs_b = pairs(contingency.sum(axis=0))
+    expected = pairs_a * pairs_b / pairs(np.array([labels_a.size]))
+    max_index = (pairs_a + pairs_b) / 2
+    if max_index == expected:
+        return 1.0
+    return (index - expected) / (max_index - expected)
