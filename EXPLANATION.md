@@ -12,3 +12,5 @@
 
 # Comparing the plots of the original script to the corrected script. the old script generated the 3 centroids but they were not close to accurate when compared to the scattered data on the diagram. 2 of the centroids were way off the scatterplot and only the third one was an accurate representation of the cluster in the diagram.
 # The corrected script demonstrates how clustering should occur with centroids marked at almost the center of each set of scattered data.
+
+## what was wrong with the original script: the variable pca had n_components=4 which indicates that the script would not reduce the dimensionality to 2. the variable Z had not accounted for the standardised X (X_std) which caused the wrong components to be rotated. Also Kmeans was ran under the standardized X variable rather than the variable Z which had reduced dimensionality. The colouring of the clusters was also corrected in the plotting functions.
