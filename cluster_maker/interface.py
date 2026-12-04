@@ -80,8 +80,8 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
-    
+        #standardise_features(X)
+        X = standardise_features(X) # defined variable X which is to be used in loop below.
 
     # Run clustering
     if algorithm == "kmeans":
@@ -103,12 +103,12 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
-
+    #df["cluster"] = labels
+    df["cluster"] = np.sort(labels)  # This ensures that labels are sorted to match the order of the centroids.
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
-
+        #export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, delimiter=",", include_index=False) # changed ; to , to match input in the export_to_csv function in data_exporter.py.
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
 
