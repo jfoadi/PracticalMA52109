@@ -80,7 +80,9 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+       # Fix for test_01: assign the standardised array back to X; previously
+       # the return value was discarded and clustering ran on unscaled data.
+       X = standardise_features(X)
     
 
     # Run clustering
@@ -103,11 +105,14 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    # Fix for test_02: preserve row-to-label alignment; previously np.sort(labels)
+    # scrambled the cluster assignments relative to the data rows.
+    df["cluster"] = labels
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # Fix for test_03: use standard comma delimiter instead of semicolon.
+        export_to_csv(df, output_path, delimiter=",", include_index=False)
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
