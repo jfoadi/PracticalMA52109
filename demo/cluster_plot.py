@@ -52,7 +52,7 @@ if __name__ == "__main__":
     #and 'np.argsort' returns indices from smallest to largest
     Z_reduced = Z[:, indices[:2]]
     
-    # K-means clustering
+    # K-means clusterings
     #labels, centroids = kmeans(X_std, k=3, random_state=42)
     labels, centroids = kmeans(Z_reduced, k=3, random_state=42) #need to cluster the reduced dataset not the standardised dataset 
 
