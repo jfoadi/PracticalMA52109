@@ -43,21 +43,28 @@ if __name__ == "__main__":
     
     # Perform principal component analysis and "rotate" components
     pca = PCA(n_components=4)
-    Z = pca.fit_transform(X)
+    #Z = pca.fit_transform(X)
+    Z = pca.fit_transform(X_std)#the PCA should be performed on the standardised data
     
     # Select principal components
-    indices = np.argsort(pca.explained_variance_ratio_)
+    #indices = np.argsort(pca.explained_variance_ratio_)
+    indices = np.argsort(pca.explained_variance_ratio_)[::-1] #sort in descending order as we want to keep the components with the largest variance
+    #and 'np.argsort' returns indices from smallest to largest
     Z_reduced = Z[:, indices[:2]]
     
-    # K-means clustering
-    labels, centroids = kmeans(X_std, k=3, random_state=42)
+    # K-means clusterings
+    #labels, centroids = kmeans(X_std, k=3, random_state=42)
+    labels, centroids = kmeans(Z_reduced, k=3, random_state=42) #need to cluster the reduced dataset not the standardised dataset 
+
     
     # Plot reduced data with cluster membership and centroids
     plt.figure(figsize=(7, 6))
-    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
+    #plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
+    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15) #need to colour the points according to their cluster labels, not their indices
     plt.scatter(centroids[:, 0], centroids[:, 1], c='red', marker='x', s=100, label='Centroids')
     plt.xlabel("PC1")
     plt.ylabel("PC2")
     plt.title("Clustering after dimensionality reduction")
+    plt.legend() #need this as "label='Centroids'"is used and we need a label to be displayed
     plt.grid()
     plt.show()
