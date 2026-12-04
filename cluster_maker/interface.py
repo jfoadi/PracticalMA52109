@@ -51,9 +51,11 @@ def run_clustering(
     k : int, default 3
         Number of clusters.
     standardise : bool, default True
+        If True, scale each feature to zero mean and unit variance before clustering.
     output_path : str or None, default None
         If provided, the input data with cluster labels will be saved to this CSV.
     random_state : int or None, default None
+        Seed for the random centroid initialisation, for reproducible results.
     compute_elbow : bool, default False
         If True, compute inertia for multiple k values.
     elbow_k_values : list of int or None, default None
