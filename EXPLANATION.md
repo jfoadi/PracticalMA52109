@@ -78,3 +78,15 @@ The corrected script reads four numerical features X1, X2, X3 and X4 from the CS
 2. **Dimensionality reduction:** PCA is fitted to the standardised data, and the two principal components with the largest explained variance ratios (PC1 and PC2) are retained. 
 3. **Clustering:** K-means from `cluster_maker` is applied to the two-dimensional reduced data with $k = 3$ and a fixed random state (`random_state=42`) so the results are reproducible. 
 4. **Visualisation:** the data is plotted in as PC1 vs PC2, with each point coloured by its assigned cluster and the three centroids marked with red crosses and labelled in a legend.
+
+## Task 4
+
+## Discussion of findings
+
+Cluster area increases steadily with dispersion, from about 0.33 at a standard deviation 0.1 to about 242 at a standard deviation of 5. 
+
+## Task 4
+
+## Discussion of findings
+
+Cluster area increases with dispersion, from about 0.33 at a standard deviation 0.1 to about 242 at a standard deviation of 5. Also, the area grows more quickly at higher dispersions as you can see in the plot which tended towards a quadratic sort of growth. This is because each cluster spreads out in 2 directions, so its area increases with the square of the standard deviation. 
