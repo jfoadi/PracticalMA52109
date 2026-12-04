@@ -60,3 +60,37 @@ python demo/cluster_experiment.py
 ```
 
 The four figures and a CSV summary (`results.csv`) are saved in `demo_output/cluster_experiment/`.
+
+# Explanation of Task 5: clustering regular patterns of points
+
+## The problem
+
+`difficult_data01.csv` holds 600 points in 6 compact blobs, and `difficult_data02.csv` holds 1200 points in 12 blobs. In both files the blob centres sit on a regular triangular lattice, and every blob has about 100 points. The package's `kmeans` has two weaknesses on such data. It must be told k, and it starts from k random points. With many blobs, two starting points often land in the same blob, so K-means splits that blob and merges two others. Even when told the correct k, it recovers the clusters in only 4 of 20 random starts on the first file and 2 of 20 on the second.
+
+## What was added to `cluster_maker/algorithms.py`
+
+Only NumPy and existing package functions are used. Both new methods return `(labels, centroids)` like `kmeans`, so the evaluation and plotting functions accept their output unchanged.
+
+- `init_centroids_plusplus`: k-means++ seeding. Each new starting centroid is drawn with probability proportional to its squared distance from the nearest centroid already chosen, so the starts spread over the lattice.
+- `robust_kmeans`: the package's `assign_clusters` and `update_centroids` steps, run from 10 k-means++ starts, keeping the lowest-inertia solution.
+- `select_k_silhouette` and `auto_kmeans`: run `robust_kmeans` for k = 2 to 30 and keep the k with the highest silhouette score. The score is computed in NumPy, on a subsample for large data.
+- `affinity_propagation`: every point is a candidate exemplar (centre). Points exchange "responsibility" and "availability" messages until the set of exemplars stops changing. The number of clusters is not given; the `preference` parameter (median similarity by default) controls how many clusters are found.
+
+Both methods number clusters by position, so repeated runs give identical labels. They also validate their input: non-array or non-finite data, a boolean or out-of-range k, and invalid `damping` raise errors that name the bad value. They are exported from `cluster_maker`, available through `run_clustering(algorithm="auto_kmeans" | "affinity_propagation")`, and covered by `tests/test_lattice_clustering.py`. The package also gained `adjusted_rand_index` in `evaluation.py`, to measure agreement between two clusterings, and two plotting helpers in `plotting_clustered.py`. The plots switch to 20 colours when there are more than 10 clusters.
+
+## Results (`python demo/cluster_difficult.py`)
+
+| Dataset | auto_kmeans k | affinity_propagation k | agreement (ARI) | plain `kmeans` correct |
+|---|---|---|---|---|
+| difficult_data01 | 6 (silhouette 0.767) | 6 | 1.000 | 4 / 20 starts |
+| difficult_data02 | 12 (silhouette 0.796) | 12 | 1.000 | 2 / 20 starts |
+
+The two methods choose k in unrelated ways (a silhouette scan and message passing), yet they produce identical partitions. `auto_kmeans` also gives the same result for 5 further seeds. During development, both methods were also tested on synthetic square and hexagonal lattices of 9 to 25 blobs. They recovered them with ARI of at least 0.97, including when neighbouring blobs almost touch. The methods rely on compact, similar-sized groups. Elongated or ring-shaped clusters would need a different approach.
+
+## How to run
+
+```
+python demo/cluster_difficult.py
+```
+
+Two figures per dataset are saved in `demo_output/cluster_difficult/`.
