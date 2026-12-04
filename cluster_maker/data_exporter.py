@@ -58,4 +58,4 @@ def export_formatted(
             f.write(table_str)
     else:
         file.write(table_str)
-        file.flush()
+        
