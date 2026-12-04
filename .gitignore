@@ -77,12 +77,3 @@ demo_output/
 # Tests temporary files
 # ------------------------------------------------------------
 tests_temp_*.csv
-
-# ------------------------------------------------------------
-# Generated outputs, lock files and local tooling
-# ------------------------------------------------------------
-*_output/
-*.pdf
-uv.lock
-poetry.lock
-.claude/
