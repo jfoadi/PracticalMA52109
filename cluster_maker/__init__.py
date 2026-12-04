@@ -30,6 +30,9 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    pairwise_distances,
+    connected_components,
+    connectivity_clustering,
 )
 
 # --- Evaluation ---
@@ -69,6 +72,9 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
+    "pairwise_distances",
+    "connected_components",
+    "connectivity_clustering",
 
     # Evaluation
     "compute_inertia",
