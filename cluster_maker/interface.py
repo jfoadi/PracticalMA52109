@@ -80,7 +80,8 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        #standardise_features(X) is the error because it will return a new array, but it does not store the return array
+        X = standardise_features(X) #corrected code because it returns the orginal array.  
     
 
     # Run clustering
@@ -103,11 +104,13 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    #df["cluster"] = np.sort(labels) error because it will rearrange the labels, causing them to no longer match up to their orignial order
+    df["cluster"] = labels #corrected code because it keeps the original order
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # export_to_csv(df, output_path, delimiter=";", include_index=False) error because it was set to ";" instead of "," which the test has to use commas to run
+        export_to_csv(df, output_path, delimiter=",", include_index=False) #corrected code because it need to use commas to run correctly
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
