@@ -19,5 +19,9 @@ dP = simulate_data(seed_df, n_points = 50)
 print(dP)
 
 # Testing the select_features function
-dP2 = select_features(dP,['a'])
+dP2 = select_features(dP,['a'])     #raises no error
 print(dP2)
+dP3 = select_features(dP,['label']) #raises KeyError
+print(dP3)
+dP4 = select_features(dP,'b')       #raises TypeError
+print(dP4)
