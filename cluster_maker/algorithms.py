@@ -137,3 +137,82 @@ def sklearn_kmeans(
     labels = model.labels_
     centroids = model.cluster_centers_
     return labels, centroids
+
+
+
+## adding my new functions to effectively cluster two-dimensional data arranged in regular
+## patterns of points like those contained in data files *difficult_data01.csv* and 
+## *difficult_data02.csv*, available in the folder `data`:
+
+
+def neighbour_clustering(
+    X: np.ndarray,
+    factor: float = 5.0,
+    min_cluster_size: int = 15,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Cluster data by linking points that are close to each other.
+
+    Two points are "neighbours" if their distance is smaller than
+    factor * (typical distance between a point and its nearest neighbour).
+    Points that can be reached from each other through a chain of
+    neighbours belong to the same cluster. The number of clusters is
+    found automatically, and clusters can have any shape.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+    factor : float, default 5.0
+        How many times the typical nearest-neighbour distance two points
+        can be apart and still be linked.
+    min_cluster_size : int, default 15
+        Clusters smaller than this are treated as outliers and joined
+        to the cluster of their nearest point.
+
+    Returns
+    -------
+    labels : ndarray of shape (n_samples,)
+    centroids : ndarray of shape (k, n_features)
+    """
+    if not isinstance(X, np.ndarray):
+        raise TypeError("X must be a NumPy array.")
+    if factor <= 0:
+        raise ValueError("factor must be positive.")
+    n_samples = X.shape[0]
+
+    # Distances between all pairs of points (broadcasting, as in assign_clusters)
+    diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
+    distances = np.linalg.norm(diff, axis=2) # (n_samples, n_samples)
+
+    # Typical spacing: median distance from each point to its nearest neighbour
+    np.fill_diagonal(distances, np.inf) # ignore distance to itself
+    spacing = np.median(distances.min(axis=1))
+    neighbours = distances < factor * spacing   # True where two points are linked
+
+    # Give a label to each group of linked points (flood fill)
+    labels = np.full(n_samples, -1, dtype=int)
+    current = 0
+    for start in range(n_samples):
+        if labels[start] == -1: # point not labelled yet
+            labels[start] = current
+            to_visit = [start]
+            while to_visit:
+                point = to_visit.pop()
+                new = np.flatnonzero(neighbours[point] & (labels == -1))
+                labels[new] = current
+                to_visit.extend(new.tolist())
+            current += 1
+
+    # Small groups are outliers: give them the label of their nearest big cluster
+    sizes = np.bincount(labels)
+    big = sizes[labels] >= min_cluster_size
+    if np.any(big):
+        for i in np.flatnonzero(~big):
+            nearest = np.argmin(np.where(big, distances[i], np.inf))
+            labels[i] = labels[nearest]
+    # Renumber the labels as 0, 1, ..., k-1
+    _, labels = np.unique(labels, return_inverse=True)
+
+    k = int(labels.max()) + 1
+    centroids = update_centroids(X, labels, k)
+    return labels, centroids
