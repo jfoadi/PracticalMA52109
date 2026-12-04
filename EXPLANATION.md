@@ -30,13 +30,8 @@ The corrected script uses the correct, updated data, and provides the 2D scatter
 
 ---------------------------------------------------------
 
-Task 4: Findings from the Cluster Experiment
+Task 4: Explanations and findings from the Cluster Experiment
 
-Using define_dataframe_structure()and simulate_data() from cluster_maker.dataframe_builder, 2D synthetic datasets were generated around three fixed seed centers at (0,0), (6,6), and (-6,-6).
-The noise standard deviation cluster_std was varied systematically across 15 steps from highly compact clusters to highly dispersed, heavily overlapping clusters.
-For each dataset, K-means clustering, where k=3, was performed using cluster_maker.algorithms.kmeans. The convex hull boundary of points in each cluster was computed using scipy.spatial.ConvexHull, where hull.volume quantifies the enclosed 2D polygon area.
+To invetigate how dispersion affects cluster area, I used define_dataframe_structure() and simulate_data() from clutster_maker.dataframe_builder to generate 300 2D points around three fixed centres.: (0,0), (6,6) and (-6,-6). I tested 15 values of cluster_std, from 0.2 to 3.5. For each dataset, I used cluter_makers kmeans implementation with k=3 then calculated the convex hull area of each identified cluster using scipy.spatial.ConvexHull. In two dimensions, ConvexHull.volume gives the area enclosed by the hull. The script plots the mean and total areas and saves the graph to demo/dispersion_vs_cluster_area.png.
 
-The experiment shows that as data dispersion increases, both the mean and total cluster convex hull areas increases at an accelerating rate, similar to a quadratic relationship.
-
-Low Dispersion: Clusters remain tightly localized near their original seed centers. Convex hull areas are small and well-separated.
-High Dispersion: Points from adjacent clusters overlap extensively. Although K-means partitions space via rigid linear Voronoi boundaries between centroids, individual cluster areas continue expanding significantly because extreme outlier points push out the outer vertices of each cluster's convex hull.
+The graph shows that both mean and total convex-hull areas increase as dispersion increases, with the curves becoming steeper at higher dispersion. This visual trend is broadly consistent with a quadratic relationship over the tested range, although no quadratic model was fitted. More dispersed points can extend the outer boundary of a cluster and increase its convex hull area. Since the experiment generates one fixed-seed dataset at each dispersion level, it demonstrates the trend for this reproducible run but does not measure variation between repeated simulations.
