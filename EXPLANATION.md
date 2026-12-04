@@ -18,3 +18,9 @@
 ## Summary of what the corrected demo script now does
 
 # Taking into consideration the changes made and their reasonings, the final cluster_plot.py takes 4 different data categories and standardises each one to have a 0 mean and a standard deviation of 1. With this data, PCA is carried out with the 2 top components of PC1 and PC2. Next, K means clustering is utilised and applied to this 2D dataset to assign cluster labels and the centroids. This is all presented in a 2D plot as a visual tool.
+
+###
+## Explanation for Task 4
+###
+
+# Task 4, completed in cluster_experiment.py, carries out a computational experiment to investigate how the dispersion of simulated two-dimensional data affects the area occupied by clusters identified using K-means. Analysing the graph produced, we start to understand how, as the data dispersion increases, as does the cluster area.  

@@ -3,6 +3,7 @@
 ###
 
 # Note: Idea for this demo came from https://mpascucci.altervista.org/teaching/courses/JCU_CS102/examples/k_means/
+# and https://www.projectpro.io/recipes/create-simulated-data-for-clustering-in-python'
 
 import matplotlib.pyplot as plt
 from cluster_maker.dataframe_builder import define_dataframe_structure, simulate_data
