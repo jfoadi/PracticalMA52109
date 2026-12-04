@@ -80,7 +80,10 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        # Previously the scaled array was discarded, so clustering still used
+        # the original feature scales. Keep the returned standardised values.
+        # standardise_features(X)
+        X = standardise_features(X)
     
 
     # Run clustering
@@ -103,11 +106,17 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    # Sorting labels detached them from their original rows; preserve the
+    # algorithm's row-by-row label order so data and returned labels agree.
+    #df["cluster"] = np.sort(labels)
+    df["cluster"] = labels
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # Use the exporter's comma default; the previous semicolon separator
+        # produced a file that standard CSV readers did not parse by default.
+        #export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, include_index=False)
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
