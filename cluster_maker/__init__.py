@@ -27,6 +27,7 @@ from .preprocessing import select_features, standardise_features
 from .algorithms import (
     kmeans,
     sklearn_kmeans,
+    density_based_clustering,
     init_centroids,
     assign_clusters,
     update_centroids,
@@ -66,6 +67,7 @@ __all__ = [
     # Algorithms
     "kmeans",
     "sklearn_kmeans",
+    "density_based_clustering",
     "init_centroids",
     "assign_clusters",
     "update_centroids",
