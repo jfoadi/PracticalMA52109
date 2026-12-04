@@ -22,14 +22,15 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
 from scipy.spatial import ConvexHull, QhullError
 
 from cluster_maker import (define_dataframe_structure, simulate_data, kmeans,
                            compute_inertia, export_to_csv)
 
 OUTPUT_DIR = os.path.join("demo_output", "cluster_experiment")
-SHOWN_DIR = OUTPUT_DIR.replace(os.sep, "/")
-CENTRES = [(0.0, 0.0), (10.0, 0.0), (5.0, 8.660)]  # equilateral triangle, side 10
+SEPARATION = 10.0  # distance between neighbouring cluster centres
+CENTRES = [(0.0, 0.0), (SEPARATION, 0.0), (SEPARATION / 2, 8.660)]  # equilateral triangle
 N_POINTS = 300
 K = 3
 STD_VALUES = np.linspace(0.25, 5.0, 20)
@@ -76,9 +77,12 @@ def hull_areas(X: np.ndarray, labels: np.ndarray) -> list[float]:
     areas = []
     for label in np.unique(labels):
         points = X[labels == label]
+        if len(points) < 3:
+            areas.append(0.0)
+            continue
         try:
             # In 2-D, ConvexHull.volume is the area (ConvexHull.area is the perimeter).
-            areas.append(float(ConvexHull(points).volume) if len(points) >= 3 else 0.0)
+            areas.append(float(ConvexHull(points).volume))
         except QhullError:
             areas.append(0.0)
     return areas
@@ -119,7 +123,8 @@ def run_experiment(seed_df: pd.DataFrame) -> pd.DataFrame:
         for r in range(N_REPEATS):
             seed = RANDOM_STATE + 1000 * i + r  # independent, reproducible per run
             data = simulate_data(seed_df, N_POINTS, float(std), random_state=seed)
-            X, truth = data[["x", "y"]].to_numpy(), data["true_cluster"].to_numpy()
+            X = data[["x", "y"]].to_numpy()
+            truth = data["true_cluster"].to_numpy()
             labels, _ = best_kmeans(X, K, seed)
             rows.append({"std": std,
                          "kmeans_area": np.mean(hull_areas(X, labels)),
@@ -167,6 +172,24 @@ def loglog_fit(subset: pd.DataFrame) -> tuple[float, float] | None:
     return float(slope), float(intercept)
 
 
+def describe_slope(slope: float) -> str:
+    """Plain-language meaning of a log-log slope (2 = area proportional to std^2).
+
+    Parameters
+    ----------
+    slope : float
+
+    Returns
+    -------
+    str
+    """
+    if abs(slope - 2) < 0.15:
+        return "close to 2: the clusters keep their shape and only get bigger"
+    if slope < 2:
+        return "below 2: neighbouring K-means clusters cut each other off"
+    return "above 2: areas grow faster than pure scaling"
+
+
 # --------------------------------------------------------------- presentation
 def print_header(title: str) -> None:
     """Print ``title`` between two rules of '=' characters."""
@@ -179,8 +202,29 @@ def save_figure(fig: plt.Figure, path: str) -> None:
     plt.close(fig)
 
 
-def plot_examples(seed_df: pd.DataFrame, stds: list[float], path: str) -> None:
-    """One dataset per std, coloured by K-means cluster, with hull outlines."""
+def set_plain_ticks(axis, ticks: list[float]) -> None:
+    """Label a log-scale axis with plain numbers instead of powers of ten."""
+    axis.set_ticks(ticks, labels=[f"{t:g}" for t in ticks])
+    axis.set_minor_locator(plt.NullLocator())
+
+
+def plot_examples(seed_df: pd.DataFrame, stds: list[float], path: str) -> list[float]:
+    """One dataset per std, coloured by K-means cluster, with hull outlines.
+
+    Parameters
+    ----------
+    seed_df : pandas.DataFrame
+        Cluster centres.
+    stds : list of float
+        One panel per standard deviation.
+    path : str
+        Output PNG path.
+
+    Returns
+    -------
+    list of float
+        Mean hull area of each example dataset.
+    """
     fig, axes = plt.subplots(1, len(stds), figsize=(16, 5))
     shown = []
     for ax, std in zip(axes, stds):
@@ -190,9 +234,10 @@ def plot_examples(seed_df: pd.DataFrame, stds: list[float], path: str) -> None:
         for c in range(K):
             pts, colour = X[labels == c], plt.cm.tab10(c)
             ax.scatter(pts[:, 0], pts[:, 1], s=25, alpha=0.7, color=colour, label=f"Cluster {c}")
-            vertices = ConvexHull(pts).vertices
-            loop = np.append(vertices, vertices[0])  # close the outline
-            ax.plot(pts[loop, 0], pts[loop, 1], color=colour, lw=1.5)
+            if len(pts) >= 3:
+                vertices = ConvexHull(pts).vertices
+                loop = np.append(vertices, vertices[0])  # close the outline
+                ax.plot(pts[loop, 0], pts[loop, 1], color=colour, lw=1.5)
         ax.scatter(centroids[:, 0], centroids[:, 1], marker="x", s=80, color="black",
                    label="Centroid")
         shown.append(np.mean(hull_areas(X, labels)))
@@ -203,10 +248,23 @@ def plot_examples(seed_df: pd.DataFrame, stds: list[float], path: str) -> None:
     fig.suptitle(f"Example datasets: mean cluster hull area {shown[0]:.2f} at std {stds[0]:.2f}, "
                  f"{shown[-1]:.2f} at std {stds[-1]:.2f}")
     save_figure(fig, path)
+    return shown
 
 
 def plot_area(summary: pd.DataFrame, c_fit: float | None, growth: float, path: str) -> None:
-    """Mean hull area (± sd) vs std, true-cluster area and the c*std^2 reference."""
+    """Mean hull area (± sd) vs std, true-cluster area and the c*std^2 reference.
+
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        Per-std summary.
+    c_fit : float or None
+        Coefficient of the c * std^2 curve fitted on the separated range.
+    growth : float
+        Ratio of the last to the first mean area (used in the title).
+    path : str
+        Output PNG path.
+    """
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.errorbar(summary["std"], summary["kmeans_area_mean"], yerr=summary["kmeans_area_sd"],
                 fmt="o-", ms=5, alpha=0.7, capsize=3, label="K-means clusters (mean ± sd)")
@@ -223,33 +281,121 @@ def plot_area(summary: pd.DataFrame, c_fit: float | None, growth: float, path: s
     save_figure(fig, path)
 
 
-def plot_loglog(summary: pd.DataFrame, fits: dict, path: str) -> None:
-    """Log-log area vs std with the fitted power law of each regime."""
-    fig, ax = plt.subplots(figsize=(8, 6))
-    ax.loglog(summary["std"], summary["kmeans_area_mean"], "o", ms=5, alpha=0.7,
-              label="K-means mean hull area")
-    parts = []
-    for (name, (subset, fit)), style in zip(fits.items(), ["--", ":"]):
-        if fit is not None:
-            grid = np.linspace(subset["std"].min(), subset["std"].max(), 50)
-            ax.loglog(grid, np.exp(fit[1]) * grid ** fit[0], "k" + style, lw=1.5,
-                      label=f"{name} fit: slope {fit[0]:.2f}")
-            parts.append(f"{name.lower()} {fit[0]:.2f}")
-    ax.set(title="Area ∝ std^slope; slope " + ", ".join(parts),
-           xlabel="Cluster standard deviation (log scale)",
-           ylabel="Mean convex-hull area per cluster (log scale)")
-    # Plain-number ticks read more easily than powers of ten over this short range.
-    ax.minorticks_off()
-    for axis, values in ((ax.xaxis, summary["std"]), (ax.yaxis, summary["kmeans_area_mean"])):
-        ticks = [t for t in (0.25, 0.5, 1, 2, 3, 5, 10, 30, 100, 300, 1000)
-                 if values.min() <= t <= values.max()]
-        axis.set_ticks(ticks, labels=[f"{t:g}" for t in ticks])
-    ax.legend()
+def draw_loglog_panel(ax, summary: pd.DataFrame, fits: list, crossing: float | None,
+                      window: tuple[float, float], extend: bool) -> None:
+    """Draw mean area vs std on log-log axes over ``window`` with fits and slope-2 line.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    summary : pandas.DataFrame
+        Per-std summary.
+    fits : list of (name, colour, subset, (slope, intercept))
+        Fitted power laws, drawn solid over their own std range.
+    crossing : float or None
+        First std with agreement below THRESHOLD; the overlap region is shaded from here.
+    window : (float, float)
+        Range of std shown.
+    extend : bool
+        If True, also draw each fit dashed beyond its own range (used in the zoom).
+    """
+    shown = summary[(summary["std"] >= window[0]) & (summary["std"] <= window[1])]
+    grid = np.linspace(window[0], window[1], 100)
+    first = summary.iloc[0]
+    ax.loglog(grid, first["kmeans_area_mean"] * (grid / first["std"]) ** 2, color="grey",
+              ls=":", lw=1.5, label="slope 2: area ∝ std² (pure scaling)")
+    for name, colour, subset, (slope, intercept) in fits:
+        inside = (grid >= subset["std"].min()) & (grid <= subset["std"].max())
+        line = np.exp(intercept) * grid ** slope
+        ax.loglog(grid[inside], line[inside], color=colour, lw=1.5,
+                  label=f"{name} fit: slope {slope:.2f}")
+        if extend:
+            ax.loglog(grid, np.where(inside, np.nan, line), color=colour, lw=1, ls="--")
+    ax.errorbar(shown["std"], shown["kmeans_area_mean"], yerr=shown["kmeans_area_sd"],
+                fmt="o", ms=5, alpha=0.7, capsize=3, color="black",
+                label="K-means mean hull area (± sd)")
+    if crossing is not None:
+        ax.axvspan(crossing, window[1], color="tab:orange", alpha=0.12,
+                   label=f"clusters overlap (agreement < {THRESHOLD:.0%})")
+    ax.set_xlim(window)
+    ax.set(xlabel="Cluster standard deviation (log scale)",
+           ylabel="Mean hull area (log scale)")
+
+
+def plot_loglog(summary: pd.DataFrame, sep_fit: tuple | None, over_fit: tuple | None,
+                separated: pd.DataFrame, overlapping: pd.DataFrame,
+                crossing: float | None, path: str) -> None:
+    """Log-log area vs std: full range on the left, zoom on the change of slope on the right.
+
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        Per-std summary.
+    sep_fit, over_fit : (slope, intercept) or None
+        Power-law fits on the separated and overlapping ranges.
+    separated, overlapping : pandas.DataFrame
+        Rows of the summary in each regime.
+    crossing : float or None
+        First std with agreement below THRESHOLD.
+    path : str
+        Output PNG path.
+    """
+    fits = [(name, colour, subset, fit) for name, colour, subset, fit in
+            (("Separated", "tab:blue", separated, sep_fit),
+             ("Overlapping", "tab:red", overlapping, over_fit)) if fit is not None]
+    full = (summary["std"].min() * 0.9, summary["std"].max() * 1.1)
+    if crossing is None:
+        fig, ax = plt.subplots(figsize=(8, 6))
+        draw_loglog_panel(ax, summary, fits, None, full, extend=False)
+        ax.legend()
+        ax.set_title("Mean hull area against std (log-log)")
+        save_figure(fig, path)
+        return
+
+    fig, (ax_full, ax_zoom) = plt.subplots(1, 2, figsize=(12, 5))
+    draw_loglog_panel(ax_full, summary, fits, crossing, full, extend=False)
+    ax_full.set_ylim(summary["kmeans_area_mean"].min() * 0.7, summary["kmeans_area_mean"].max() * 1.4)
+    zoom = (max(crossing - 1.0, summary["std"].min()), min(crossing + 1.0, summary["std"].max()))
+    draw_loglog_panel(ax_zoom, summary, fits, crossing, zoom, extend=True)
+
+    inside = summary[(summary["std"] >= zoom[0]) & (summary["std"] <= zoom[1])]
+    y_low = (inside["kmeans_area_mean"] - inside["kmeans_area_sd"]).min() * 0.9
+    y_high = (inside["kmeans_area_mean"] + inside["kmeans_area_sd"]).max() * 1.1
+    ax_zoom.set_ylim(y_low, y_high)
+    ax_zoom.axvline(crossing, color="tab:orange", ls="--", lw=1)
+    ax_full.add_patch(Rectangle((zoom[0], y_low), zoom[1] - zoom[0], y_high - y_low,
+                                fill=False, ec="grey", lw=1))
+    ax_full.set_title("Full range (grey box = zoomed region)")
+    ax_zoom.set_title(f"Zoom on the change at std = {crossing:.2f} (dashed = fits extended)")
+
+    set_plain_ticks(ax_full.xaxis, [t for t in (0.25, 0.5, 1, 2, 3, 5) if full[0] <= t <= full[1]])
+    set_plain_ticks(ax_full.yaxis, [t for t in (1, 3, 10, 30, 100, 300)
+                                    if summary["kmeans_area_mean"].min() * 0.8 <= t
+                                    <= summary["kmeans_area_mean"].max() * 1.2])
+    set_plain_ticks(ax_zoom.xaxis, [float(s) for s in inside["std"].iloc[::2]])
+    set_plain_ticks(ax_zoom.yaxis, [float(v) for v in np.round(np.geomspace(y_low, y_high, 5), -1)])
+
+    handles, names = ax_full.get_legend_handles_labels()
+    fig.legend(handles, names, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.12))
+    parts = [f"std^{fit[0]:.2f} while clusters are separated" if name == "Separated"
+             else f"std^{fit[0]:.2f} once they overlap" for name, _, _, fit in fits]
+    fig.suptitle("Area grows like " + ", ".join(parts))
+    fig.tight_layout()
     save_figure(fig, path)
 
 
 def plot_agreement(summary: pd.DataFrame, crossing: float | None, path: str) -> None:
-    """Agreement with the true labels vs std, with the threshold line."""
+    """Agreement with the true labels vs std, with the threshold line.
+
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        Per-std summary.
+    crossing : float or None
+        First std with agreement below THRESHOLD (marked with a vertical line).
+    path : str
+        Output PNG path.
+    """
     fig, ax = plt.subplots(figsize=(8, 6))
     ax.plot(summary["std"], summary["agreement_mean"], "o-", ms=5, alpha=0.7,
             label="Mean agreement with true clusters")
@@ -265,88 +411,167 @@ def plot_agreement(summary: pd.DataFrame, crossing: float | None, path: str) -> 
     save_figure(fig, path)
 
 
-def main() -> None:
-    """Run the experiment, print the findings and save the figures and CSV."""
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    print_header("Experiment: dispersion vs convex-hull area of K-means clusters")
-    print(f"Centres            : {CENTRES} (equilateral triangle, side 10)")
-    print(f"Points per dataset : {N_POINTS}, clustered with K-means, k = {K}")
-    print(f"Std values         : {len(STD_VALUES)}, from {STD_VALUES[0]:.2f} to {STD_VALUES[-1]:.2f}")
-    print(f"Repeats per std    : {N_REPEATS} (best of {N_RESTARTS} K-means restarts each)")
-    print(f"Output folder      : {SHOWN_DIR}")
+def print_intro() -> None:
+    """Print the question, the method and the expected result in plain words."""
+    print_header("What this experiment asks")
+    print("If the points of each cluster are spread more widely (larger standard deviation,\n"
+          "'std'), how much larger is the region that each K-means cluster covers?\n")
+    print("How it is measured:")
+    print(f"  - {K} groups of points are simulated around fixed centres {SEPARATION:g} apart, for "
+          f"{len(STD_VALUES)} std values\n    ({N_REPEATS} datasets of {N_POINTS} points each).")
+    print(f"  - K-means (k = {K}) labels the points; the area of a cluster is the area of its\n"
+          "    convex hull, the smallest convex polygon that encloses all its points.")
+    print("  - The same areas are measured for the true groups, as a reference.\n")
+    print("What to expect:")
+    print("  - Separated groups: spreading every point twice as far from its centre makes the\n"
+          "    area 4 times larger, so area grows as std^2.")
+    print("  - Overlapping groups: K-means must split the shared points between clusters, so its\n"
+          "    clusters should grow more slowly than the true groups.")
 
-    print_header("Step 1: running the experiment")
-    seed_df = define_dataframe_structure([{"name": "x", "reps": [c[0] for c in CENTRES]},
-                                          {"name": "y", "reps": [c[1] for c in CENTRES]}])
-    summary = summarise(run_experiment(seed_df))
+
+def print_table(summary: pd.DataFrame, crossing: float | None) -> None:
+    """Print the rounded per-std table, mark the crossing row and explain every column.
+
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        Per-std summary.
+    crossing : float or None
+        First std with agreement below THRESHOLD.
+    """
     table = pd.DataFrame({"std": summary["std"].round(2),
+                          "std/d": (summary["std"] / SEPARATION).round(2),
                           "area (k-means)": summary["kmeans_area_mean"].round(2),
                           "sd": summary["kmeans_area_sd"].round(2),
                           "area (true)": summary["true_area_mean"].round(2),
                           "area/std^2": summary["area_over_std2"].round(2),
                           "agreement": summary["agreement_mean"].round(3)})
-    print(table.to_string(index=False))
+    lines = table.to_string(index=False).split("\n")
+    for i, line in enumerate(lines):
+        if i > 0 and crossing is not None and np.isclose(summary["std"].iloc[i - 1], crossing):
+            line += f"   <- agreement first below {THRESHOLD}"
+        print(line)
+    print("\nHow to read the table:")
+    print("  std            spread of the points around each centre")
+    print(f"  std/d          std divided by the distance between centres (d = {SEPARATION:g})")
+    print(f"  area (k-means) mean convex-hull area per K-means cluster, over {N_REPEATS} datasets")
+    print("  sd             variation of that area between the datasets")
+    print("  area (true)    the same area for the true groups that generated the points")
+    print("  area/std^2     stays constant while area grows as std^2")
+    print("  agreement      fraction of points K-means puts with their true group (1.000 = all)")
 
-    print_header("Step 2: how area scales with dispersion")
+
+def main() -> None:
+    """Run the experiment, print the findings and save the figures and CSV."""
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    print_header("Experiment: dispersion vs convex-hull area of K-means clusters")
+    print(f"Centres            : {CENTRES} (equilateral triangle, side {SEPARATION:g})")
+    print(f"Points per dataset : {N_POINTS}, clustered with K-means, k = {K}")
+    print(f"Std values         : {len(STD_VALUES)}, from {STD_VALUES[0]:.2f} to {STD_VALUES[-1]:.2f}")
+    print(f"Repeats per std    : {N_REPEATS} (best of {N_RESTARTS} K-means restarts each)")
+    print(f"Output folder      : {OUTPUT_DIR}")
+    print_intro()
+
+    seed_df = define_dataframe_structure([{"name": "x", "reps": [c[0] for c in CENTRES]},
+                                          {"name": "y", "reps": [c[1] for c in CENTRES]}])
+    summary = summarise(run_experiment(seed_df))
     separated = summary[summary["agreement_mean"] >= THRESHOLD]
     overlapping = summary[summary["agreement_mean"] < THRESHOLD]
-    fits = {"Separated": (separated, loglog_fit(separated)),
-            "Overlapping": (overlapping, loglog_fit(overlapping))}
-    for name, (subset, fit) in fits.items():
-        if fit is None:
-            print(f"{name:<12}: fewer than 2 std values, slope not fitted")
-        else:
-            print(f"{name:<12}: std {subset['std'].min():.2f}-{subset['std'].max():.2f} "
-                  f"({len(subset)} values) -> log-log slope {fit[0]:.2f}")
+    sep_fit, over_fit = loglog_fit(separated), loglog_fit(overlapping)
     crossing = float(overlapping["std"].iloc[0]) if len(overlapping) else None
-    print(f"Agreement first falls below {THRESHOLD} at std = {crossing:.2f}"
-          if crossing is not None else f"Agreement never falls below {THRESHOLD}")
     # Least-squares c in area = c * std^2 over the separated range.
-    c_fit = (float((separated["kmeans_area_mean"] * separated["std"] ** 2).sum()
-                   / (separated["std"] ** 4).sum()) if len(separated) else None)
-
+    c_fit = None
+    if len(separated):
+        c_fit = float((separated["kmeans_area_mean"] * separated["std"] ** 2).sum()
+                      / (separated["std"] ** 4).sum())
     first, last = summary.iloc[0], summary.iloc[-1]
     growth = last["kmeans_area_mean"] / first["kmeans_area_mean"]
     gap = 100 * (last["kmeans_area_mean"] - last["true_area_mean"]) / last["true_area_mean"]
-    sep_fit, over_fit = fits["Separated"][1], fits["Overlapping"][1]
+    perfect = summary[summary["agreement_mean"] > 0.9995]["std"]
+
+    print_header("Step 1: area and agreement for each std")
+    print_table(summary, crossing)
+
+    print_header("Step 2: how area scales with dispersion")
+    print("If area = c * std^p, then log(area) = log(c) + p * log(std): on log-log axes this is\n"
+          "a straight line with slope p. p = 2 means doubling the spread multiplies the area by 4.\n")
+    for name, subset, fit in (("Separated", separated, sep_fit),
+                              ("Overlapping", overlapping, over_fit)):
+        if fit is None:
+            print(f"{name:<12}: fewer than 2 std values, slope not fitted")
+            continue
+        print(f"{name:<12}: std {subset['std'].min():.2f}-{subset['std'].max():.2f} "
+              f"({len(subset)} values) -> slope {fit[0]:.2f}\n"
+              f"              {describe_slope(fit[0])}")
+    if crossing is not None:
+        print(f"\nOverlap starts at std = {crossing:.2f}, i.e. std/d = {crossing / SEPARATION:.2f}: "
+              "what matters is the spread\nrelative to the distance between centres, so clusters "
+              "placed closer together overlap\nat a proportionally smaller spread.")
+    else:
+        print(f"\nAgreement never falls below {THRESHOLD}: the clusters stay separated.")
+
     print_header("Conclusion")
-    print(f"Cluster hull area grows {growth:.0f}-fold with dispersion; once the clusters overlap, "
-          "K-means areas\n"
-          + ("fall behind the true-cluster areas, because K-means splits the shared region "
-             "between clusters." if gap < 0 else "keep pace with the true-cluster areas."))
-    print(f"  - Area grows {growth:.0f}-fold from std = {first['std']:.2f} to {last['std']:.2f}.")
-    print("  - Log-log slope while separated: "
-          + (f"{sep_fit[0]:.2f} (a slope of 2 means area ~ std^2)" if sep_fit else "not fitted")
-          + (f"; once they overlap: {over_fit[0]:.2f}." if over_fit else "."))
-    print(f"  - Agreement falls below {THRESHOLD:.0%} at std = {crossing:.2f}; "
-          if crossing is not None else f"  - Agreement never falls below {THRESHOLD:.0%}; ",
-          end="")
-    print(f"area/std^2 drops from {first['area_over_std2']:.2f} to {last['area_over_std2']:.2f}.")
+    print(f"Wider spread gives larger K-means clusters: the mean hull area grows {growth:.0f}-fold "
+          f"from\nstd = {first['std']:.2f} to {last['std']:.2f}.")
+    if sep_fit is not None:
+        print(f"  - While the groups are separated, area follows std^2 (slope {sep_fit[0]:.2f}; "
+              f"area/std^2 stays\n    between {separated['area_over_std2'].min():.2f} and "
+              f"{separated['area_over_std2'].max():.2f}).")
+    if crossing is not None:
+        print(f"  - The groups start to overlap at std = {crossing:.2f} (std/d = "
+              f"{crossing / SEPARATION:.2f}), where agreement falls below {THRESHOLD:.0%}.")
+    if over_fit is not None:
+        print(f"  - Once they overlap, K-means areas grow more slowly (slope {over_fit[0]:.2f}): "
+              "K-means splits\n    the shared points between neighbouring clusters.")
     print(f"  - At std = {last['std']:.2f}, K-means areas are {abs(gap):.1f}% "
-          f"{'below' if gap < 0 else 'above'} the true-cluster areas "
+          f"{'below' if gap < 0 else 'above'} the true-group areas "
           f"(agreement {last['agreement_mean']:.3f}).")
 
     examples = [float(STD_VALUES[0]), float(STD_VALUES[len(STD_VALUES) // 2]),
                 float(STD_VALUES[-1])]
-    plot_examples(seed_df, examples, os.path.join(OUTPUT_DIR, "01_examples.png"))
+    example_areas = plot_examples(seed_df, examples, os.path.join(OUTPUT_DIR, "01_examples.png"))
     plot_area(summary, c_fit, growth, os.path.join(OUTPUT_DIR, "02_area_vs_dispersion.png"))
-    plot_loglog(summary, fits, os.path.join(OUTPUT_DIR, "03_loglog_slope.png"))
+    plot_loglog(summary, sep_fit, over_fit, separated, overlapping, crossing,
+                os.path.join(OUTPUT_DIR, "03_loglog_slope.png"))
     plot_agreement(summary, crossing, os.path.join(OUTPUT_DIR, "04_agreement.png"))
     export_to_csv(summary.round(4), os.path.join(OUTPUT_DIR, "results.csv"))
 
-    print_header(f"Figures produced (in {SHOWN_DIR}):")
-    print(f"  {'01_examples.png':<28} example datasets at std {examples[0]:.2f}, "
-          f"{examples[1]:.2f}, {examples[2]:.2f} with K-means hulls")
-    print(f"  {'02_area_vs_dispersion.png':<28} mean hull area vs std ({growth:.0f}-fold rise), "
-          f"true areas, c*std^2 curve")
-    print(f"  {'03_loglog_slope.png':<28} log-log fit, separated slope "
-          + (f"{sep_fit[0]:.2f}" if sep_fit else "not fitted")
-          + (f", overlapping slope {over_fit[0]:.2f}" if over_fit else ""))
-    print(f"  {'04_agreement.png':<28} agreement vs std, "
-          + (f"below {THRESHOLD} from std = {crossing:.2f}" if crossing is not None
-             else f"never below {THRESHOLD}"))
+    sep_text = f"{sep_fit[0]:.2f}" if sep_fit else "not fitted"
+    over_text = f"{over_fit[0]:.2f}" if over_fit else "not fitted"
+    cross_text = f"std {crossing:.2f}" if crossing is not None else "no std"
+    figures = [
+        ("01_examples.png",
+         f"three example datasets (std {examples[0]:.2f}, {examples[1]:.2f}, {examples[2]:.2f}), "
+         "points coloured by K-means cluster",
+         "the outline around each cluster is its convex hull: the area being measured",
+         f"hulls are small and far apart at std {examples[0]:.2f} (mean area "
+         f"{example_areas[0]:.2f}) and touch at std {examples[2]:.2f} ({example_areas[-1]:.2f})"),
+        ("02_area_vs_dispersion.png",
+         "mean hull area against std: K-means (blue, +/- sd), true groups (orange)",
+         "dashed curve = c * std^2 fitted while separated; the blue-orange gap is the area\n"
+         "             K-means gives away to neighbouring clusters",
+         f"blue follows the curve while separated, then falls {abs(gap):.1f}% below the true "
+         f"area at std {last['std']:.2f}"),
+        ("03_loglog_slope.png",
+         "the same areas on log-log axes: full range (left) and a zoom on the change (right)",
+         "a straight line means area = c * std^p with slope p; grey dotted line = slope 2",
+         f"slope {sep_text} while separated, bending to {over_text} in the shaded overlap "
+         f"region from {cross_text}"),
+        ("04_agreement.png",
+         "fraction of points K-means puts with their true group, against std",
+         f"1.0 = every point correct; grey dashed line = {THRESHOLD:.0%}, orange line = first "
+         "std below it",
+         f"agreement is 1.000 up to std {perfect.max():.2f}, below {THRESHOLD:.0%} from "
+         f"{cross_text}, {last['agreement_mean']:.3f} at std {last['std']:.2f}"),
+    ]
+    print_header(f"Figures produced (in {OUTPUT_DIR}):")
+    for name, shows, read, finding in figures:
+        print(f"  {name}")
+        print(f"     shows : {shows}")
+        print(f"     read  : {read}")
+        print(f"     result: {finding}")
     print("Other outputs:")
-    print(f"  {'results.csv':<28} per-std summary table ({len(summary)} rows)")
+    print(f"  results.csv    the per-std summary table ({len(summary)} rows)")
 
 
 if __name__ == "__main__":
