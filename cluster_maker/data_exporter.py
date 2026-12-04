@@ -2,6 +2,8 @@
 ## cluster_maker
 ## James Foadi - University of Bath
 ## November 2025
+
+# Prasidhee H made changes to line 36 (have added comments where changes were made in case line numbers are not listed here)
 ###
 
 from __future__ import annotations
@@ -30,7 +32,8 @@ def export_to_csv(
     """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
-    data.to_csv(filename, sep=delimiter, index=True)
+    #edited to ensure correct index handling 
+    data.to_csv(filename, sep=delimiter, index=include_index)
 
 
 def export_formatted(

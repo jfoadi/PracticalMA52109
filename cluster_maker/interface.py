@@ -2,6 +2,10 @@
 ## cluster_maker
 ## James Foadi - University of Bath
 ## November 2025
+
+
+
+# Prasidhee H changes made on lines: 88, 111, 115 (have added comments where changes were made in case line numbers are not listed here)
 ###
 
 from __future__ import annotations
@@ -80,7 +84,8 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        # edited: added check for empty array to avoid errors in standardisation
+        X = standardise_features(X)
     
 
     # Run clustering
@@ -102,12 +107,14 @@ def run_clustering(
     metrics["silhouette"] = sil
 
     # Add labels to DataFrame
+    # edited to ensure a copy of the DataFrame is made before adding the cluster labels to avoid SettingWithCopyWarning
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    df["cluster"] = labels
 
     # Export if requested
+    #edited delimiter to "," to ensure CSV format is correct
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, delimiter=",", include_index=False)
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")

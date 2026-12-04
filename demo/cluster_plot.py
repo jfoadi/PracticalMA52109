@@ -3,6 +3,8 @@
 ## James Foadi - University of Bath
 ## November 2026
 ##
+##Prasidhee H made changes to line 56, 67, 77 (have added comments OLD CODE and NEW CODE where changes were made in case line numbers are not listed here)
+##
 ## This program reads a dataset containing four numerical features,
 ## X1, X2, X3 and X4, from data/demo_data.csv, and reduces it to
 ## just two features (dimensionality reduction).
@@ -40,21 +42,40 @@ if __name__ == "__main__":
     
     # Standardise features
     X_std = standardise_features(X)
-    
+
+
+    # OLD CODE #
     # Perform principal component analysis and "rotate" components
-    pca = PCA(n_components=4)
-    Z = pca.fit_transform(X)
+    #pca = PCA(n_components=4)
+    #Z = pca.fit_transform(X)
     
     # Select principal components
-    indices = np.argsort(pca.explained_variance_ratio_)
-    Z_reduced = Z[:, indices[:2]]
-    
+    #indices = np.argsort(pca.explained_variance_ratio_)
+    #Z_reduced = Z[:, indices[:2]]
+
+    # NEW CODE #
+    # Perform PCA on standardised data and keep the top two principal components
+    pca = PCA(n_components=2)
+    Z_reduced = pca.fit_transform(X_std)
+
+
+    #OLD CODE #
     # K-means clustering
-    labels, centroids = kmeans(X_std, k=3, random_state=42)
+    #labels, centroids = kmeans(X_std, k=3, random_state=42)
+
+    # NEW CODE #
+    # K-means clustering on the 2D PCA-reduced data
+    labels, centroids = kmeans(Z_reduced, k=3, random_state=42)
     
     # Plot reduced data with cluster membership and centroids
     plt.figure(figsize=(7, 6))
-    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
+
+    # OLD CODE #
+    # plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
+
+    # NEW CODE #
+    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15)
+
     plt.scatter(centroids[:, 0], centroids[:, 1], c='red', marker='x', s=100, label='Centroids')
     plt.xlabel("PC1")
     plt.ylabel("PC2")
