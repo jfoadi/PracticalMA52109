@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Tuple, Optional
 
 import numpy as np
-from sklearn.cluster import KMeans
+from sklearn.cluster import AgglomerativeClustering, KMeans
 
 
 def init_centroids(
@@ -192,4 +192,49 @@ def sklearn_kmeans(
     model.fit(X)
     labels = model.labels_
     centroids = model.cluster_centers_
+    return labels, centroids
+
+
+def sklearn_agglomerative(
+    X: np.ndarray,
+    k: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Wrapper around scikit-learn's AgglomerativeClustering.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+    k : int
+        Number of clusters.
+
+    Returns
+    -------
+    labels : ndarray of shape (n_samples,)
+        Cluster assignments.
+
+    centroids : ndarray of shape (k, n_features)
+        Mean location of each cluster.
+    """
+
+    if not isinstance(X, np.ndarray):
+        raise TypeError("X must be a NumPy array.")
+
+    if k <= 0:
+        raise ValueError("k must be a positive integer.")
+
+    model = AgglomerativeClustering(
+        n_clusters=k,
+        linkage="ward",
+    )
+
+    labels = model.fit_predict(X)
+
+    centroids = np.array(
+        [
+            X[labels == cluster_id].mean(axis=0)
+            for cluster_id in range(k)
+        ]
+    )
+
     return labels, centroids
