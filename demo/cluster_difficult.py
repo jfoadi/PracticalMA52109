@@ -1,10 +1,14 @@
 ###
-## cluster_maker: clustering regularly arranged data
+## cluster_maker: projection-product K-means on difficult datasets
 ## November 2026
 ##
-## This program demonstrates projection-product K-means on the two difficult
-## datasets, by finding the best one-dimensional projection directions and 
-## clustering along them.
+## This program applies projection-product K-means to two difficult datasets,
+## finding projection directions and clustering along them.
+##
+## The program performs the following operations:
+## 1. Loads each dataset and selects its two-dimensional features.
+## 2. Finds product clusters and reports projection metrics.
+## 3. Plots the clusters and saves each figure.
 ###
 
 from pathlib import Path
@@ -41,7 +45,14 @@ def main():
         )
 
         fig, ax = plt.subplots(figsize=(7, 6))
-        scatter = ax.scatter(X[:, 0], X[:, 1], c=labels, cmap="tab20", s=16, alpha=0.8)
+        scatter = ax.scatter(
+            X[:, 0],
+            X[:, 1],
+            c=labels,
+            cmap="tab20",
+            s=16,
+            alpha=0.8,
+        )
         ax.scatter(
             centroids[:, 0],
             centroids[:, 1],

@@ -2,8 +2,13 @@
 ## cluster_maker: K-means dispersion experiment
 ## November 2026
 ##
-## This program investigates how the spread of simulated two-dimensional
-## clusters affects the total area of their convex hulls after K-means.
+## This program investigates how data dispersion affects the total
+## convex-hull area of clusters produced by K-means.
+##
+## The program performs the following operations:
+## 1. Simulates data across a range of dispersion values and random seeds.
+## 2. Calculates the summed convex-hull area for each simulation.
+## 3. Plots the mean area trend and representative cluster hulls.
 ###
 
 from pathlib import Path
