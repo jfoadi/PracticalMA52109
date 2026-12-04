@@ -43,18 +43,23 @@ if __name__ == "__main__":
     
     # Perform principal component analysis and "rotate" components
     pca = PCA(n_components=4)
-    Z = pca.fit_transform(X)
+    #Z = pca.fit_transform(X) - error
+    Z = pca.fit_transform(X_std)  #Corrected
     
     # Select principal components
-    indices = np.argsort(pca.explained_variance_ratio_)
+    #indices = np.argsort(pca.explained_variance_ratio_) - Another erro
+    indices = np.argsort(pca.explained_variance_ratio_)[::-1] # Corrected version
     Z_reduced = Z[:, indices[:2]]
     
     # K-means clustering
-    labels, centroids = kmeans(X_std, k=3, random_state=42)
+    #labels, centroids = kmeans(X_std, k=3, random_state=42) - This is an error
+    labels, centroids = kmeans(Z_reduced, k=3, random_state=42) #Corrected version
     
     # Plot reduced data with cluster membership and centroids
     plt.figure(figsize=(7, 6))
-    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
+    #plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15) -Error
+    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15)#Corrected version
+
     plt.scatter(centroids[:, 0], centroids[:, 1], c='red', marker='x', s=100, label='Centroids')
     plt.xlabel("PC1")
     plt.ylabel("PC2")

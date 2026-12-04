@@ -80,7 +80,10 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        #standardise_features(X) ## This is the first error - standardises X but doesnt save the 
+        #standardised version
+        X = standardise_features(X) #This is the corrected version of the first error
+
     
 
     # Run clustering
@@ -103,11 +106,18 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    #df["cluster"] = np.sort(labels) ## This is the second error - This sorts the labels
+    #which will cause a mismatch between the labels in the dataframe and in the labels returned
+    #by the algorithm
+    df['cluster'] = labels #This is the corrected version
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+       # export_to_csv(df, output_path, delimiter=";", include_index=False) - Third error-
+       #the expected delimiter is a comma not a semi colon
+
+        export_to_csv(df, output_path, delimiter=",", include_index=False) # This is
+        #the corrected version for the third error
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")

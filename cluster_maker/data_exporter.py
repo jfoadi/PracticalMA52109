@@ -30,7 +30,11 @@ def export_to_csv(
     """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
-    data.to_csv(filename, sep=delimiter, index=True)
+    #data.to_csv(filename, sep=delimiter, index=True) # This is the 4th error - because it includes
+    #an index it has an extra (index) coolumn, so when put through the test the number
+    #of columns is one more than expected
+    
+    data.to_csv(filename, sep=delimiter, index=False) # This is the corrected 4th error
 
 
 def export_formatted(
