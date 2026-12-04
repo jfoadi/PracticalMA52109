@@ -226,7 +226,7 @@ def mst_clustering(
     X : ndarray of shape (n_samples, n_features)
         Numerical observations.
     k : int
-        Number of clustersto identify.
+        Number of clusters to identify.
 
     Returns
     -------
@@ -252,26 +252,6 @@ def mst_clustering(
     # Longer edges may represent connections between distinct groups.
     order = np.argsort(edges[:, 2])
     sorted_edges = edges[order]
-
-    if k is None:
-
-        if n_samples <= 2:
-            k = 1
-
-        else:
-            # A large increase between consecutive edge lengths
-            # may indicate a transition from within-cluster
-            # connections to between-cluster connections.
-            gaps = np.diff(sorted_edges[:, 2])
-
-            if np.allclose(gaps, 0):
-                k = 1
-            else:
-                split = int(np.argmax(gaps)) + 1
-
-                # A tree with n observations and n-k retained
-                # edges consists of k connected components.
-                k = n_samples - split
 
     # Remove the k-1 longest edges by retaining only the
     # n_samples-k shortest edges.
