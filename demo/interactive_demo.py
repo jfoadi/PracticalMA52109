@@ -7,7 +7,9 @@ from cluster_maker import select_features, define_dataframe_structure, simulate_
 lDict = [
     {'name':'a', 'reps':[1, 1, 0, 0]},
     {'name':'b', 'reps':[0, 0, 1, 1]},
-    {'name':'c', 'reps':[0, 1, 0, 1]}]
+    {'name':'c', 'reps':[0, 1, 0, 1]}
+]
+
 print(lDict)
 
 # Define the dataframe structure

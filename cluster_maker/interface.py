@@ -81,7 +81,7 @@ def run_clustering(
 
     if standardise:
         #standardise_features(X)
-        X = standardise_features(X) #undefined variable X to be used in loop.
+        X = standardise_features(X) # defined variable X which is to be used in loop below.
 
     # Run clustering
     if algorithm == "kmeans":
@@ -104,7 +104,7 @@ def run_clustering(
     # Add labels to DataFrame
     df = df.copy()
     #df["cluster"] = labels
-    df["cluster"] = np.sort(labels)  # Ensures that labels are sorted for consistency
+    df["cluster"] = np.sort(labels)  # This ensures that labels are sorted to match the order of the centroids.
     # Export if requested
     if output_path is not None:
         #export_to_csv(df, output_path, delimiter=";", include_index=False)
