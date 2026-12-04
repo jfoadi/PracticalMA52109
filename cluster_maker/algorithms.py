@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Tuple, Optional
 
 import numpy as np
-from sklearn.cluster import KMeans
+from sklearn.cluster import AgglomerativeClustering, KMeans
 
 
 def init_centroids(
@@ -19,7 +19,22 @@ def init_centroids(
 ) -> np.ndarray:
     """
     Initialise centroids by randomly sampling points from X without replacement.
+    
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        Input dataset.
+    k : int
+        Number of clusters.
+    random_state : int or None, default None
+        Seed for the random number generator.
+
+    Returns
+    -------
+    centroids : ndarray of shape (k, n_features)
+        Initialised centroid coordinates.
     """
+
     if k <= 0:
         raise ValueError("k must be a positive integer.")
     n_samples = X.shape[0]
@@ -34,7 +49,20 @@ def init_centroids(
 def assign_clusters(X: np.ndarray, centroids: np.ndarray) -> np.ndarray:
     """
     Assign each sample to the nearest centroid (Euclidean distance).
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        Input dataset.
+    centroids : ndarray of shape (k, n_features)
+        Current centroid coordinates.
+
+    Returns
+    -------
+    labels : ndarray of shape (n_samples,)
+        Index of the closest centroid for each sample.
     """
+
     # X: (n_samples, n_features)
     # centroids: (k, n_features)
     # Broadcast to compute distances
@@ -53,7 +81,24 @@ def update_centroids(
     """
     Update centroids by taking the mean of points in each cluster.
     If a cluster becomes empty, re-initialise its centroid randomly from X.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        Input dataset.
+    labels : ndarray of shape (n_samples)
+        Cluster index assigned to each sample.
+    k : int
+        Number of clusters.
+    random_state : int or None, default None
+        Seed for the random number generator used when re-initialising empty clusters.
+
+    Returns
+    -------
+    new_centroids : ndarray of shape (k, n_features)
+        Updated centroid coordinates.
     """
+
     n_features = X.shape[1]
     new_centroids = np.zeros((k, n_features), dtype=float)
     rng = np.random.RandomState(random_state)
@@ -96,6 +141,7 @@ def kmeans(
     labels : ndarray of shape (n_samples,)
     centroids : ndarray of shape (k, n_features)
     """
+
     if not isinstance(X, np.ndarray):
         raise TypeError("X must be a NumPy array.")
 
@@ -120,11 +166,21 @@ def sklearn_kmeans(
     """
     Thin wrapper around scikit-learn's KMeans.
 
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        Input dataset.
+    k : int
+        Number of clusters.
+    random_state : int or None, default None
+        Seed for centroid initialisation.
+
     Returns
     -------
     labels : ndarray of shape (n_samples,)
     centroids : ndarray of shape (k, n_features)
     """
+
     if not isinstance(X, np.ndarray):
         raise TypeError("X must be a NumPy array.")
 
@@ -136,4 +192,49 @@ def sklearn_kmeans(
     model.fit(X)
     labels = model.labels_
     centroids = model.cluster_centers_
+    return labels, centroids
+
+
+def sklearn_agglomerative(
+    X: np.ndarray,
+    k: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Wrapper around scikit-learn's AgglomerativeClustering.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+    k : int
+        Number of clusters.
+
+    Returns
+    -------
+    labels : ndarray of shape (n_samples,)
+        Cluster assignments.
+
+    centroids : ndarray of shape (k, n_features)
+        Mean location of each cluster.
+    """
+
+    if not isinstance(X, np.ndarray):
+        raise TypeError("X must be a NumPy array.")
+
+    if k <= 0:
+        raise ValueError("k must be a positive integer.")
+
+    model = AgglomerativeClustering(
+        n_clusters=k,
+        linkage="ward",
+    )
+
+    labels = model.fit_predict(X)
+
+    centroids = np.array(
+        [
+            X[labels == cluster_id].mean(axis=0)
+            for cluster_id in range(k)
+        ]
+    )
+
     return labels, centroids
