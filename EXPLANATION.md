@@ -15,8 +15,8 @@ Four bugs were identified. They have been highlighted and corrected as follows:
 
 ## A Summary of the Problems
 
-The output of the script, though error-free, did not match its intentions. Namely: feature standardisation was foresaken; indices kept the lowest compoents, not the highest; the cluster plot was given a four dimensional array, not a two dimensional one; the points on the plot were coloured according to their index as opposed to the cluster to which they belonged.
+The output of the script, though error-free, did not match its intentions. Namely: feature standardisation was foresaken; indices kept the lowest componets, not the highest; the cluster plot was given a four dimensional array, not a two dimensional one; the points on the plot were coloured according to their index as opposed to the cluster to which they belonged.
 
 ## Corrected Functionality
 
-Running the command `python demo/cluster_plot.py data/demo_data.csv` loads features `X1`, `X2`, `X3` and `X4` from the entered CSV file (`data/demo_data.csv`). It then proceedes by standardising them (a zero mean and variance of one). In then performs principle component analysis, projecting the data to `PC1` and `PC2`. Finally, a scatter plot is produced showing the identified cluster centeroids with crosses, and observations coloured by their cluster.
+Running the command `python demo/cluster_plot.py data/demo_data.csv` loads features `X1`, `X2`, `X3` and `X4` from the entered CSV file (`data/demo_data.csv`). It then procedes by standardising them (a zero mean and variance of one). In then performs principle component analysis, projecting the data to `PC1` and `PC2`. Finally, a scatter plot is produced showing the identified cluster centeroids with crosses, and observations coloured by their cluster.
