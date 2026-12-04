@@ -80,7 +80,8 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        #standardise_features(X) #We called the standardisation function but did not save its returned result. So K-means continued using the original, unstandardised data.
+        X = standardise_features(X)
     
 
     # Run clustering
@@ -103,11 +104,13 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    #df["cluster"] = np.sort(labels) #Sorting the labels changes their order and disconnects them from their corresponding observations.
+    df["cluster"] = labels
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        #export_to_csv(df, output_path, delimiter=";", include_index=False) #The CSV is being exported using semicolons instead of commas. Removing this argument allows the default comma delimiter to be used.
+        export_to_csv(df, output_path, include_index=False)
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
