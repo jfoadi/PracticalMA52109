@@ -5,4 +5,4 @@
 ##
 ## EXPLANATION FOR TASK 2:
 
-## 
+## This code is designed to 4 numercial features 

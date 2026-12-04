@@ -54,10 +54,7 @@ def define_dataframe_structure(column_specs: List[Dict[str, Any]]) -> pd.DataFra
         if len(reps) != n_clusters:
             raise ValueError("All 'reps' lists must have the same length.")
         data[name] = list(reps)
-        try:
-            data[name] = [float(r for r in reps)]
-        except(TypeError, ValueError) as t:
-            raise TypeError("The values have to be convertible in reps") from t
+        
 
     seed_df = pd.DataFrame(data)
     seed_df.index.name = "cluster_id"
