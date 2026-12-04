@@ -2,9 +2,9 @@
 
 ## 1st error) Initially the variable pca had assigned the number 4. This is incorrect because the number of principle components are infact 2 as shown in the comments above the code. This error is located at line 46. 
 
-## 2nd error) Secondly the pca transform was not initially done to the correct variable X_std which is the standardized data, instead it was done to the variable X the pandas dataframe which was corrected. This error is located at line 48.
+## 2nd error) Secondly the pca transform was not initially done to the correct variable, X_std. Instead it was done to the variable X, the pandas dataframe. This was corrected. This error is located at line 48.
 
-## 3rd error) A new variable Z_reduced was defined as the principle components which is part of the dimensionality reduction, however this variable Z_reduced was not taken into account when calculating the kmeans clustering. Therefore I changed X_std in kmeans to Z_reduced instead. This error is located at line 56.
+## 3rd error) A new variable Z_reduced was defined as the principle components. This is part of the dimensionality reduction, however this variable Z_reduced was not taken into account when calculating the kmeans clustering. Therefore I changed X_std in kmeans to Z_reduced instead. This error is located at line 56.
 
 ## 4th error) The 4th error was in the plot generation where the coloring was not previously set to match the cluster membership, changed c=len(range(labels)) to c=labels to fix the problem. This error is located at line 61.
 
