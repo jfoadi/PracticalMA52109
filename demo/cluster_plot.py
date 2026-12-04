@@ -18,7 +18,6 @@
 ##    according to cluster membership.
 ##
 
-import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.decomposition import PCA
@@ -41,20 +40,19 @@ if __name__ == "__main__":
     # Standardise features
     X_std = standardise_features(X)
     
-    # Perform principal component analysis and "rotate" components
-    pca = PCA(n_components=4)
-    Z = pca.fit_transform(X)
+    # PCA must use the standardised data. PCA orders components from greatest
+    # to least explained variance, so retaining two components keeps the most
+    # informative directions without manually sorting them backwards.
+    pca = PCA(n_components=2)
+    Z_reduced = pca.fit_transform(X_std)
     
-    # Select principal components
-    indices = np.argsort(pca.explained_variance_ratio_)
-    Z_reduced = Z[:, indices[:2]]
-    
-    # K-means clustering
-    labels, centroids = kmeans(X_std, k=3, random_state=42)
+    # Cluster in the same two-dimensional space that will be displayed, so
+    # labels and centroids both correspond to the plotted PCA coordinates.
+    labels, centroids = kmeans(Z_reduced, k=3, random_state=42)
     
     # Plot reduced data with cluster membership and centroids
     plt.figure(figsize=(7, 6))
-    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
+    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15)
     plt.scatter(centroids[:, 0], centroids[:, 1], c='red', marker='x', s=100, label='Centroids')
     plt.xlabel("PC1")
     plt.ylabel("PC2")
