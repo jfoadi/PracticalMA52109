@@ -1,4 +1,4 @@
-## For cluster_plot to work properly I had to make 4 changes in the file to ensure that the dimensionality works as intended.
+## For cluster_plot to work properly I had to make 4 changes in the file to ensure that the dimensionality reduction works as intended.
 
 ## 1st error) Initially the variable pca had assigned the number 4. This is incorrect because the number of principle components are infact 2 as shown in the comments above the code. This error is located at line 46. 
 
