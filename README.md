@@ -43,8 +43,8 @@ Run each from the project root. Figures and files go to `demo_output/<script nam
 
 | Command | What it does |
 |---|---|
-| `python demo/cluster_plot.py` | clusters `data/demo_data.csv` for k = 2 to 5 and plots the results |
-| `python demo/cluster_experiment.py` | shows how cluster dispersion affects k-means accuracy and the choice of k |
+| `python demo/cluster_plot.py` | reduces `data/demo_data.csv` to two principal components, clusters it with k-means (k = 3) and plots the clusters |
+| `python demo/cluster_experiment.py` | shows how cluster dispersion affects the convex-hull area of k-means clusters (k = 3) |
 | `python demo/cluster_difficult.py` | clusters the grid-shaped `difficult_data01.csv` and `difficult_data02.csv`, compares the new methods, and shows where each one breaks on stretched variants |
 | `python demo/interactive_demo.py` | guided introduction to clustering, see below |
 
