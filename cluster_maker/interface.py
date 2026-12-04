@@ -80,7 +80,10 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        # ERROR: standardise_features returns a NEW array and does not change X,
+        # so the result was thrown away and the clustering used unstandardised data.
+        # standardise_features(X)
+        X = standardise_features(X)
     
 
     # Run clustering
@@ -103,11 +106,17 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    # ERROR: np.sort puts the labels in ascending order, so they no longer match
+    # the rows of the data they belong to. The labels must be added unchanged.
+    # df["cluster"] = np.sort(labels)
+    df["cluster"] = labels
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # ERROR: the output is a standard comma-separated CSV (the default of
+        # export_to_csv); a semicolon makes the file differ from what is expected.
+        # export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, delimiter=",", include_index=False)
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
