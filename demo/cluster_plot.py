@@ -53,13 +53,13 @@ if __name__ == "__main__":
     Z_reduced = Z[:, indices[:2]]
     
     # K-means clustering
-    
     #labels, centroids = kmeans(X_std, k=3, random_state=42)
     labels, centroids = kmeans(Z_reduced, k=3, random_state=42) # changed input to Z_reduced to cluster in reduced space.
+    
     # Plot reduced data with cluster membership and centroids
     plt.figure(figsize=(7, 6))
     #plt.scatter(Z_reduced[:,0], Z_reduced[:,1], c=len(range(labels)), cmap='viridis', s=15)
-    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15) # changed c to labels to color by cluster membership.
+    plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15) # changed c to labels to do the coloring by cluster membership.
     plt.scatter(centroids[:, 0], centroids[:, 1], c='red', marker='x', s=100, label='Centroids')
     plt.xlabel("PC1")
     plt.ylabel("PC2")
