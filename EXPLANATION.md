@@ -1,3 +1,5 @@
+QUESTION 2
+
 1) The first error is on line 46, originally we standardise the data X correctly but then use the unstandardised data for the PCA, I changed X to X_std so it uses the standardised data for 
 PCA
 
