@@ -80,7 +80,7 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        X = standardise_features(X) ##I changed this line for task 1) as we needed to do X = standardise_features(X) AND NOT just 'standardise features' on its own without any variable assignment as previously done 
     
 
     # Run clustering
@@ -103,11 +103,11 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    df["cluster"] = labels ##test 2 failed as the datas cluster column used np.sort(labels) breaking row to label alignmment, it now uses labels directly.
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, delimiter=",", include_index=False) ##we use the delimiter ',' instead of ';'
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
