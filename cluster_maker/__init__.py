@@ -30,6 +30,8 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    silhouette_by_k,
+    auto_kmeans,
 )
 
 # --- Evaluation ---
@@ -69,6 +71,8 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
+    "silhouette_by_k",
+    "auto_kmeans",
 
     # Evaluation
     "compute_inertia",

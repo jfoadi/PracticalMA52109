@@ -4,6 +4,8 @@
 ## November 2025
 ###
 
+"""Functions to export data to csv files or to formatted text."""
+
 from __future__ import annotations
 
 from typing import Union, TextIO
@@ -30,7 +32,10 @@ def export_to_csv(
     """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
-    data.to_csv(filename, sep=delimiter, index=True)
+    # ERROR: index=True always wrote the row index and ignored the include_index
+    # argument, which added an extra "Unnamed: 0" column when the file was read back.
+    # data.to_csv(filename, sep=delimiter, index=True)
+    data.to_csv(filename, sep=delimiter, index=include_index)
 
 
 def export_formatted(
