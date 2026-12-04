@@ -11,6 +11,8 @@ from typing import Tuple, Optional
 import numpy as np
 from sklearn.cluster import KMeans
 
+from collections import deque
+
 
 def init_centroids(
     X: np.ndarray,
@@ -136,4 +138,44 @@ def sklearn_kmeans(
     model.fit(X)
     labels = model.labels_
     centroids = model.cluster_centers_
+    return labels, centroids
+
+def pattern_clustering(
+    X: np.ndarray,
+    eps: Optional[float] = None,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Cluster 2D points arranged in regular patterns by linking nearby neighbours.
+    """
+    if not isinstance(X, np.ndarray) or X.ndim != 2 or len(X) == 0:
+        raise ValueError("X must be a non-empty 2D NumPy array.")
+
+    n_samples = len(X)
+    diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
+    dist_matrix = np.linalg.norm(diff, axis=2)
+
+    if eps is None:
+        # Automatically set neighbourhood radius from nearest-neighbour spacing
+        dist_no_self = dist_matrix.copy()
+        np.fill_diagonal(dist_no_self, np.inf)
+        nn_dist = np.min(dist_no_self, axis=1)
+        eps = 2.5 * float(np.percentile(nn_dist, 95))
+
+    labels = np.full(n_samples, -1, dtype=int)
+    cluster_id = 0
+
+    for start in range(n_samples):
+        if labels[start] != -1:
+            continue
+        labels[start] = cluster_id
+        queue = deque([start])
+        while queue:
+            curr = queue.popleft()
+            neighbours = np.flatnonzero((dist_matrix[curr] <= eps) & (labels == -1))
+            for nb in neighbours:
+                labels[nb] = cluster_id
+                queue.append(int(nb))
+        cluster_id += 1
+
+    centroids = np.vstack([X[labels == cid].mean(axis=0) for cid in range(cluster_id)])
     return labels, centroids
