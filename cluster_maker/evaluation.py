@@ -80,6 +80,7 @@ def elbow_curve(
         Mapping from k to inertia.
     """
     inertia_dict: Dict[int, float] = {}
+    n_samples = X.shape[0]
 
     for k in k_values:
         if k <= 0:
