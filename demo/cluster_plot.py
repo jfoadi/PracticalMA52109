@@ -62,7 +62,7 @@ if __name__ == "__main__":
     # Plot reduced data with cluster membership and centroids
     plt.figure(figsize=(7, 6))
     #plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=range(len(labels)), cmap='viridis', s=15)
-    # Points were colored by row labels not cluster points
+    # Points were colored by row labels rahter than cluster points
     plt.scatter(Z_reduced[:, 0], Z_reduced[:, 1], c=labels, cmap='viridis', s=15)
     plt.scatter(centroids[:, 0], centroids[:, 1], c='red', marker='x', s=100, label='Centroids')
     plt.xlabel("PC1")
