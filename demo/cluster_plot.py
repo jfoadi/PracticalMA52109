@@ -48,7 +48,7 @@ if __name__ == "__main__":
     Z = pca.fit_transform(X_std)
     
     # Select principal components
-    indices = np.argsort(pca.explained_variance_ratio_)
+    # indices = np.argsort(pca.explained_variance_ratio_)
     # Z_reduced = Z[:, indices[:2]]
     Z_reduced = Z
     
@@ -67,4 +67,5 @@ if __name__ == "__main__":
     plt.ylabel("PC2")
     plt.title("Clustering after dimensionality reduction")
     plt.grid()
+    plt.legend()
     plt.show()
