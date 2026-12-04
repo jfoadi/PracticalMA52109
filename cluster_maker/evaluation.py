@@ -4,6 +4,11 @@
 ## November 2025
 ###
 
+"""
+Evaluation of clustering results: inertia, silhouette score, the elbow
+curve, and agreement with known true groups.
+"""
+
 from __future__ import annotations
 
 from typing import List, Dict, Optional
@@ -55,6 +60,48 @@ def silhouette_score_sklearn(
     if len(np.unique(labels)) < 2:
         raise ValueError("Silhouette score requires at least 2 clusters.")
     return float(silhouette_score(X, labels))
+
+
+def cluster_agreement(
+    labels: np.ndarray,
+    true_labels: np.ndarray,
+) -> float:
+    """
+    Fraction of points lying in a cluster made up mostly of their own true
+    group.
+
+    Each cluster is matched to the true group that most of its points come
+    from. The result is 1.0 when every cluster contains a single true group.
+    Splitting a true group over several clusters is not penalised, so read
+    it together with the number of clusters.
+
+    Parameters
+    ----------
+    labels : ndarray of shape (n_samples,)
+        Cluster labels found by an algorithm.
+    true_labels : ndarray of shape (n_samples,)
+        Known group of each sample (any hashable values).
+
+    Returns
+    -------
+    agreement : float
+        Value in (0, 1].
+
+    Raises
+    ------
+    ValueError
+        If the label arrays are empty or have different lengths.
+    """
+    labels = np.asarray(labels)
+    true_labels = np.asarray(true_labels)
+    if labels.size == 0 or labels.shape != true_labels.shape:
+        raise ValueError("labels and true_labels must be non-empty and "
+                         "of the same length.")
+
+    _, true_codes = np.unique(true_labels, return_inverse=True)
+    matched = sum(np.bincount(true_codes[labels == cluster]).max()
+                  for cluster in np.unique(labels))
+    return matched / labels.size
 
 
 def elbow_curve(

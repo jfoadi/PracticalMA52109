@@ -30,6 +30,9 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    mst_clustering,
+    minimum_spanning_tree,
+    core_distances,
 )
 
 # --- Evaluation ---
@@ -37,6 +40,7 @@ from .evaluation import (
     compute_inertia,
     silhouette_score_sklearn,
     elbow_curve,
+    cluster_agreement,
 )
 
 # --- Plotting ---
@@ -69,11 +73,15 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
+    "mst_clustering",
+    "minimum_spanning_tree",
+    "core_distances",
 
     # Evaluation
     "compute_inertia",
     "silhouette_score_sklearn",
     "elbow_curve",
+    "cluster_agreement",
 
     # Plotting
     "plot_clusters_2d",

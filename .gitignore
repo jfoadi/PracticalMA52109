@@ -66,12 +66,11 @@ Thumbs.db
 
 # ------------------------------------------------------------
 # Demo output
-# !!!WARNING!!! Students, consider this when committing code
-# Remove this section if you do not want to ignore demo output
+# Plots from cluster_plot.py, cluster_experiment.py and
+# cluster_difficult.py are committed as results. Output of
+# interactive_demo.py depends on the user's choices, so it is not.
 # ------------------------------------------------------------
-demo_output/
-*.png
-*.txt
+demo_output/interactive_demo/
 
 # ------------------------------------------------------------
 # Tests temporary files
