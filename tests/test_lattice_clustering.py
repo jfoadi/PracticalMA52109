@@ -6,8 +6,9 @@
 
 """
 Unit tests for auto_kmeans, robust_kmeans, affinity_propagation and
-destretch_clustering in cluster_maker/algorithms.py, and for
-adjusted_rand_index in evaluation.py.
+destretch_clustering in cluster_maker/algorithms.py, for
+adjusted_rand_index in evaluation.py and for distort_clusters in
+dataframe_builder.py.
 
 The data are Gaussian blobs on a regular grid, the kind of pattern the
 algorithms were written for, generated from a fixed seed; one test also
@@ -34,6 +35,7 @@ from cluster_maker import (
     affinity_propagation,
     auto_kmeans,
     destretch_clustering,
+    distort_clusters,
     robust_kmeans,
     run_clustering,
     simulate_data,
@@ -105,6 +107,33 @@ class TestLatticeClustering(unittest.TestCase):
         self.assertAlmostEqual(info["stretch"], 4.0, delta=0.4)
         raw_labels, _ = affinity_propagation(X)
         self.assertLess(adjusted_rand_index(y, raw_labels), adjusted_rand_index(y, labels))
+
+    # Detects: spacing_factor or stretch applied wrongly (clusters not moved
+    # closer, blobs squashed, wrong axis stretched) or a bad factor accepted.
+    # Why it matters: the robustness experiment builds its harder data sets
+    # with this function, so its results are only meaningful if it does
+    # exactly what its docstring says.
+    def test_distort_clusters_moves_clusters_closer_and_stretches(self):
+        def means(data):
+            return np.array([data[self.y == c].mean(axis=0) for c in range(9)])
+
+        def spread(data, axis):
+            return np.mean([data[self.y == c][:, axis].std() for c in range(9)])
+
+        closer = distort_clusters(self.X, self.y, spacing_factor=0.5)
+        original, moved = means(self.X), means(closer)
+        for i, j in [(0, 1), (0, 4), (2, 8)]:
+            self.assertAlmostEqual(np.linalg.norm(moved[i] - moved[j]),
+                                   0.5 * np.linalg.norm(original[i] - original[j]))
+        self.assertAlmostEqual(spread(closer, 0), spread(self.X, 0))
+        self.assertAlmostEqual(spread(closer, 1), spread(self.X, 1))
+
+        stretched = distort_clusters(self.X, self.y, stretch=3.0, angle_deg=0.0)
+        self.assertAlmostEqual(spread(stretched, 0), 3.0 * spread(self.X, 0))
+        self.assertAlmostEqual(spread(stretched, 1), spread(self.X, 1))
+
+        with self.assertRaisesRegex(ValueError, "spacing_factor"):
+            distort_clusters(self.X, self.y, spacing_factor=0.0)
 
     # Detects: invalid input accepted silently or with an unclear error.
     # Why it matters: the package raises TypeError for wrong types and
