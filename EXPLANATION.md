@@ -21,6 +21,6 @@ The script reads `data/demo_data.csv`, reads the four numeric features `X1` to `
 
 # Task 4: Effect of Dispersion on Cluster Area
 
-The experiment generated 300 two-dimensional points around three fixed centres, using ten Gaussian dispersion values from 0.3 to 1.8. For each value, it repeated the simulation and K-means clustering with 10 fixed random seeds. It used the convex hull of each predicted cluster to estimate its occupied area, then summed the three hull areas.
+The experiment generated 300 two-dimensional points around three fixed centres, using ten Gaussian dispersion values from 0.3 to 3.0. For each value, it repeated the simulation and K-means clustering with 10 fixed random seeds. It used the convex hull of each predicted cluster to estimate its occupied area, then summed the three hull areas.
 
 The mean total hull area increased at every tested dispersion. This makes sense as increasing the standard deviation spreads points farther from their centres, making the clusters have larger convex hulls. The plot also shows that clusters begin to overlap more at higher dispersion. The script saves the graph as `demo_outputs/cluster_experiment.png`.

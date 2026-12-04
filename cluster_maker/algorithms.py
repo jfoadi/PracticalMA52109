@@ -176,21 +176,34 @@ def best_silhouette_kmeans(
     if not candidates:
         raise ValueError("No candidate k permits a silhouette score.")
 
+    from sklearn.metrics import pairwise_distances, silhouette_score
+
     from .evaluation import silhouette_score_sklearn
 
     best_result = None
+    max_cached_distance_bytes = 64 * 1024 * 1024
+    cache_distances = (
+        silhouette_sample_size is None
+        and len(X) ** 2 * np.dtype(np.float64).itemsize <= max_cached_distance_bytes
+    )
+    distances = None
     for k in candidates:
         labels, centroids = kmeans(X, k=k, random_state=random_state)
         n_clusters = len(np.unique(labels))
         if not 2 <= n_clusters < len(X):
             continue
 
-        score = silhouette_score_sklearn(
-            X,
-            labels,
-            sample_size=silhouette_sample_size,
-            random_state=random_state,
-        )
+        if cache_distances:
+            if distances is None:
+                distances = pairwise_distances(X)
+            score = float(silhouette_score(distances, labels, metric="precomputed"))
+        else:
+            score = silhouette_score_sklearn(
+                X,
+                labels,
+                sample_size=silhouette_sample_size,
+                random_state=random_state,
+            )
         if best_result is None or score > best_result[3]:
             best_result = (labels, centroids, k, score)
 
