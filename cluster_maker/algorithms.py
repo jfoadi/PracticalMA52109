@@ -137,3 +137,81 @@ def sklearn_kmeans(
     labels = model.labels_
     centroids = model.cluster_centers_
     return labels, centroids
+
+
+
+def grid_clustering(
+    X: np.ndarray,
+    grid_size: float = 0.5,
+    min_points: int = 3,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Clusters 2D data arranged in regular patterns using a grid-based density approach.
+    Uses only NumPy and standard library.
+    """
+    if X.shape[1] != 2:
+        raise ValueError("This algorithm only supports 2D data.")
+
+    x_min, y_min = X.min(axis=0)
+    x_bins = np.floor((X[:, 0] - x_min) / grid_size).astype(int)
+    y_bins = np.floor((X[:, 1] - y_min) / grid_size).astype(int)
+    
+    cell_ids = [f"{x}_{y}" for x, y in zip(x_bins, y_bins)]
+    unique_cells, counts = np.unique(cell_ids, return_counts=True)
+    dense_cells = set(unique_cells[counts >= min_points])
+    
+    labels = np.full(X.shape[0], -1)
+    current_cluster = 0
+    
+    def get_neighbors(cell_str):
+        x, y = map(int, cell_str.split('_'))
+        neighbors = []
+        for dx in [-1, 0, 1]:
+            for dy in [-1, 0, 1]:
+                if dx == 0 and dy == 0:
+                    continue
+                neighbor_str = f"{x+dx}_{y+dy}"
+                if neighbor_str in dense_cells:
+                    neighbors.append(neighbor_str)
+        return neighbors
+
+    visited_cells = set()
+    
+    for cell in dense_cells:
+        if cell in visited_cells:
+            continue
+        queue = [cell]
+        cluster_cells = []
+        visited_cells.add(cell)
+        
+        while queue:
+            current_cell = queue.pop(0)
+            cluster_cells.append(current_cell)
+            for neighbor in get_neighbors(current_cell):
+                if neighbor not in visited_cells:
+                    visited_cells.add(neighbor)
+                    queue.append(neighbor)
+        
+        for i, c_id in enumerate(cell_ids):
+            if c_id in cluster_cells:
+                labels[i] = current_cluster
+        current_cluster += 1
+
+    centroids = []
+    for i in range(current_cluster):
+        cluster_points = X[labels == i]
+        if len(cluster_points) > 0:
+            centroids.append(cluster_points.mean(axis=0))
+    
+    centroids = np.array(centroids)
+    
+    if len(centroids) > 0:
+        for i in range(len(X)):
+            if labels[i] == -1:
+                distances = np.linalg.norm(X[i] - centroids, axis=1)
+                labels[i] = np.argmin(distances)
+    else:
+        labels = np.zeros(X.shape[0], dtype=int)
+        centroids = np.array([X.mean(axis=0)])
+
+    return labels, centroids
