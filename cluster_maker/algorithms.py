@@ -99,6 +99,10 @@ def kmeans(
     if not isinstance(X, np.ndarray):
         raise TypeError("X must be a NumPy array.")
 
+    rng = np.random.RandomState(random_state)
+
+    centroids = init_centroids(X, k, random_state=rng)
+
     centroids = init_centroids(X, k, random_state=random_state)
     for _ in range(max_iter):
         labels = assign_clusters(X, centroids)
