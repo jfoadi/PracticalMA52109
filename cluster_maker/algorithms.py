@@ -26,7 +26,11 @@ def init_centroids(
     if k > n_samples:
         raise ValueError("k cannot be larger than the number of samples.")
 
-    rng = np.random.RandomState(random_state)
+    if isinstance(random_state, np.random.RandomState):
+        rng = random_state
+    else:
+        rng = np.random.RandomState(random_state)
+
     indices = rng.choice(n_samples, size=k, replace=False)
     return X[indices]
 
