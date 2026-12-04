@@ -30,7 +30,7 @@ def export_to_csv(
     """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
-    data.to_csv(filename, sep=delimiter, index=True)
+    data.to_csv(filename, sep=delimiter, index=include_index) ##I changed the index = True to index = include_index for Tsk 1), this was because otherwise Test 4 always found an extra column because export_to_csv always wrote the index, ignoring include_index
 
 
 def export_formatted(
