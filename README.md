@@ -1,5 +1,5 @@
 # cluster_maker
-`cluster_maker` is a ...
+`cluster_maker` is a is a small, educational Python package for clustering analysis. It covers the whole workflow: generating or loading data, preparing features, running clustering algorithms, evaluating the results and plotting them.
 
 ## Allowed libraries
 The package only uses:
@@ -14,8 +14,26 @@ The package only uses:
 No other third-party libraries are required and/or are permitted.
 
 ## Main features
-- ... 
-- ...
+- **Data generation**: define cluster centres and simulate Gaussian clustered data
+  (`define_dataframe_structure`, `simulate_data`).
+- **Preprocessing**: select numeric feature columns with clear errors for missing
+  or non-numeric columns, and standardise features (`select_features`,
+  `standardise_features`).
+- **Clustering algorithms**:
+  - k-means, both a manual implementation (`kmeans`) and a wrapper around
+    scikit-learn (`sklearn_kmeans`);
+  - agglomerative (hierarchical) clustering (`agglomerative_clustering`), plus
+    `radial_features` for ring-shaped data, where clusters depend on the
+    distance from a centre.
+- **Evaluation**: inertia, silhouette score and elbow curves (`compute_inertia`,
+  `silhouette_score_sklearn`, `elbow_curve`).
+- **Plotting**: 2D cluster plots with centroids, and elbow plots
+  (`plot_clusters_2d`, `plot_elbow`).
+- **High-level interface**: `run_clustering` runs load → select → standardise →
+  cluster → evaluate → plot → export in one call, with
+  `algorithm="kmeans"`, `"sklearn_kmeans"` or `"agglomerative"`.
+- **Export and analysis**: descriptive statistics, correlations, and CSV or
+  formatted-text export.
 
 ## Package root directory structure
 - `cluster_maker` - Package directory  
