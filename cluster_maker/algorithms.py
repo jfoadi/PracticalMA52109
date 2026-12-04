@@ -58,6 +58,11 @@ def update_centroids(
     new_centroids = np.zeros((k, n_features), dtype=float)
     rng = np.random.RandomState(random_state)
 
+    if isinstance(random_state, np.random.RandomState):
+        rng = random_state
+    else:
+        rng = np.random.RandomState(random_state)
+
     for cluster_id in range(k):
         mask = labels == cluster_id
         if not np.any(mask):
