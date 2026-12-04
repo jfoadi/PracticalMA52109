@@ -12,13 +12,13 @@
    Z = pca.fit_transform(X_std)
    ```
 
-2. line 49. It sorted the explained variance ratios in ascedning order.
+2. line 49. It sorted the explained variance ratios in ascending order.
 
    ```python
    indices = np.argsort(pca.explained_variance_ratio_)
    ```
 
-   To fix this, I flipped the list into descednign order:
+   To fix this, I flipped the list into descending order:
 
    ```python
    indices = np.argsort(pca.explained_variance_ratio_)[::-1]
@@ -62,9 +62,9 @@
    ```
 ## What was wrong with the original script?
 
-First of all, the original script did not perform PCA analysis on the standardised features. Although PCA does itself standardise the mean of the columns, it does not standardise the variance. Since the raw data had been standardised in a line above it was a simple fix to pass the standardised data into `PCA()` instead of the raw data.
+First of all, the original script did not perform PCA analysis on the standardised features. Although PCA does centre the data by subtracting the mean of the columns, it does not standardise the variance. Since the raw data had been standardised in a line above it was a simple fix to pass the standardised data into `PCA()` instead of the raw data.
 
-The script retained all 4 features in PCA and then selected the 2 that had the lowest explained variance ratio instead of the highest. One way to fix this was by usinf `PCA(n_components = 2)` instead of `PCA(n_components = 4)` but in order to keep to the codes original structure as much as possible I kept the 4 components but correctly chose the two with the highest explained variance ratios.
+The script retained all 4 features in PCA and then selected the 2 that had the lowest explained variance ratio instead of the highest. One way to fix this was by using `PCA(n_components = 2)` instead of `PCA(n_components = 4)` but in order to keep to the code's original structure as much as possible I kept the 4 components but correctly chose the two with the highest explained variance ratios.
 
 Then, when the script came to run kmeans it was still using the 4 feature data instead of the reduced data. This defeats the point of doing the PCA analysis initially, so I passed in `Z_reduced`.
 
