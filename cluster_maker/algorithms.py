@@ -7,13 +7,14 @@
 from __future__ import annotations
 
 import warnings
-from typing import Dict, Optional, Sequence, Tuple
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 
 import numpy as np
 from sklearn.cluster import KMeans
 
 DEFAULT_MAX_K = 30
 MAX_AFFINITY_SAMPLES = 5000
+DESTRETCH_METHODS = ("affinity_propagation", "auto_kmeans")
 
 
 def init_centroids(
@@ -573,3 +574,128 @@ def affinity_propagation(
     labels[exemplars] = np.arange(len(exemplars))
     centroids = np.array([X[labels == c].mean(axis=0) for c in range(len(exemplars))])
     return _relabel_by_position(labels, centroids)
+
+
+def _within_cluster_whitener(X: np.ndarray, labels: np.ndarray) -> Tuple[np.ndarray, float, float]:
+    """
+    Linear map that makes the average cluster shape round.
+
+    Pools the within-cluster covariance over every cluster with more than two
+    points and returns its inverse square root, so that (X - X.mean(axis=0)) @
+    transform has clusters with equal spread in every direction.
+
+    Returns
+    -------
+    transform : ndarray of shape (n_features, n_features)
+    stretch : float
+        Ratio of the largest to the smallest within-cluster standard deviation.
+    angle_deg : float
+        Direction of the largest spread (first two features), in degrees in [0, 180).
+    """
+    clusters = [c for c in np.unique(labels) if np.sum(labels == c) > 2]
+    if not clusters:
+        raise ValueError("Cannot estimate the cluster shape: no cluster has more than 2 points.")
+    scatter = sum(np.cov(X[labels == c].T) * (np.sum(labels == c) - 1) for c in clusters)
+    covariance = scatter / sum(np.sum(labels == c) - 1 for c in clusters)
+
+    eigenvalues, eigenvectors = np.linalg.eigh(covariance)
+    eigenvalues = np.maximum(eigenvalues, 1e-12 * eigenvalues.max())
+    transform = eigenvectors @ np.diag(1.0 / np.sqrt(eigenvalues)) @ eigenvectors.T
+    stretch = float(np.sqrt(eigenvalues[-1] / eigenvalues[0]))
+    angle_deg = float(np.degrees(np.arctan2(eigenvectors[1, -1], eigenvectors[0, -1])) % 180)
+    return transform, stretch, angle_deg
+
+
+def destretch_clustering(
+    X: np.ndarray,
+    method: str = "affinity_propagation",
+    max_rounds: int = 15,
+    tol: float = 0.02,
+    random_state: Optional[int] = 0,
+    return_info: bool = False,
+) -> Union[Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray, Dict[str, Any]]]:
+    """
+    Cluster a regular pattern that has been stretched by a linear transformation.
+
+    When every cluster is the same ellipse (for example a grid of round blobs
+    that has been stretched and rotated), clustering on the raw coordinates can
+    merge blobs along the stretched direction. This function estimates the
+    shared cluster shape, undoes it, and clusters the corrected data:
+
+    1. affinity_propagation on the raw data gives a first, possibly over-split,
+       clustering whose pieces still lie inside single blobs;
+    2. the pooled within-cluster covariance gives a linear map that makes the
+       clusters round; affinity_propagation is re-run on the mapped data;
+    3. step 2 repeats until the estimated stretch changes by less than tol;
+    4. the chosen method clusters the corrected data.
+
+    Without distortion the map is close to a rotation and scaling, so the
+    result matches the chosen method on the raw data.
+
+    Parameters
+    ----------
+    X : ndarray of shape (n_samples, n_features)
+        At least two features.
+    method : {"affinity_propagation", "auto_kmeans"}, default "affinity_propagation"
+        Algorithm used for the final clustering of the corrected data.
+    max_rounds : int, default 15
+        Maximum number of shape-estimation rounds.
+    tol : float, default 0.02
+        Stop when the relative change in the estimated stretch is below tol.
+    random_state : int or None, default 0
+    return_info : bool, default False
+        If True, also return a dict with "stretch", "angle_deg" (direction of
+        the stretch in the original data), "covariance" (the shared cluster
+        covariance in the original coordinates), "rounds" and "whitened" (the
+        corrected data, centred).
+
+    Returns
+    -------
+    labels : ndarray of shape (n_samples,)
+    centroids : ndarray of shape (n_clusters, n_features)
+        Cluster means in the original coordinates.
+    info : dict
+        Only if return_info is True.
+    """
+    X = _validate_data(X)
+    if X.shape[1] < 2:
+        raise ValueError(f"X must have at least 2 features, got {X.shape[1]}.")
+    if method not in DESTRETCH_METHODS:
+        raise ValueError(f"Unknown method '{method}'. Use one of: {', '.join(DESTRETCH_METHODS)}.")
+    if isinstance(max_rounds, bool) or not isinstance(max_rounds, (int, np.integer)) or max_rounds < 1:
+        raise ValueError(f"max_rounds must be a positive integer, got {max_rounds!r}.")
+
+    centred = X - X.mean(axis=0)
+    labels, _ = affinity_propagation(X, random_state=random_state)
+    transform, stretch, angle_deg = _within_cluster_whitener(X, labels)
+    rounds = 1
+    while rounds < max_rounds:
+        labels, _ = affinity_propagation(centred @ transform, random_state=random_state)
+        new_transform, new_stretch, new_angle = _within_cluster_whitener(X, labels)
+        rounds += 1
+        converged = abs(new_stretch - stretch) / stretch < tol
+        transform, stretch, angle_deg = new_transform, new_stretch, new_angle
+        if converged:
+            break
+    else:
+        if max_rounds > 1:
+            warnings.warn(
+                f"The cluster shape estimate did not settle in {max_rounds} rounds; "
+                "the result may be unreliable.",
+                RuntimeWarning,
+            )
+
+    whitened = centred @ transform
+    if method == "auto_kmeans":
+        labels, _ = auto_kmeans(whitened, random_state=random_state)
+    else:
+        labels, _ = affinity_propagation(whitened, random_state=random_state)
+    n_clusters = labels.max() + 1
+    centroids = np.array([X[labels == c].mean(axis=0) for c in range(n_clusters)])
+
+    if return_info:
+        covariance = np.linalg.inv(transform @ transform)
+        info = {"stretch": stretch, "angle_deg": angle_deg, "covariance": covariance,
+                "rounds": rounds, "whitened": whitened}
+        return labels, centroids, info
+    return labels, centroids

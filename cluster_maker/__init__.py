@@ -16,7 +16,7 @@ Allowed libraries:
 """
 
 # --- Data generation & basic analysis ---
-from .dataframe_builder import define_dataframe_structure, simulate_data
+from .dataframe_builder import define_dataframe_structure, simulate_data, distort_clusters
 from .data_analyser import calculate_descriptive_statistics, calculate_correlation
 from .data_exporter import export_to_csv, export_formatted
 
@@ -35,6 +35,7 @@ from .algorithms import (
     select_k_silhouette,
     auto_kmeans,
     affinity_propagation,
+    destretch_clustering,
 )
 
 # --- Evaluation ---
@@ -51,6 +52,11 @@ from .plotting_clustered import (
     plot_elbow,
     plot_silhouette_by_k,
     plot_cluster_comparison,
+    cluster_colour,
+    save_figure,
+    plot_stretch_view,
+    plot_methods_grid,
+    plot_ari_by_method,
 )
 
 # --- High-level interface ---
@@ -61,6 +67,7 @@ __all__ = [
     # Data generation
     "define_dataframe_structure",
     "simulate_data",
+    "distort_clusters",
 
     # Analysis
     "calculate_descriptive_statistics",
@@ -85,6 +92,7 @@ __all__ = [
     "select_k_silhouette",
     "auto_kmeans",
     "affinity_propagation",
+    "destretch_clustering",
 
     # Evaluation
     "compute_inertia",
@@ -97,6 +105,11 @@ __all__ = [
     "plot_elbow",
     "plot_silhouette_by_k",
     "plot_cluster_comparison",
+    "cluster_colour",
+    "save_figure",
+    "plot_stretch_view",
+    "plot_methods_grid",
+    "plot_ari_by_method",
 
     # High-level orchestration
     "run_clustering",
