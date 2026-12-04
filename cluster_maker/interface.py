@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .preprocessing import select_features, standardise_features
-from .algorithms import kmeans, sklearn_kmeans
+from .algorithms import kmeans, sklearn_kmeans, density_peak_clustering
 from .evaluation import compute_inertia, elbow_curve, silhouette_score_sklearn
 from .plotting_clustered import plot_clusters_2d, plot_elbow
 from .data_exporter import export_to_csv
@@ -22,7 +22,7 @@ def run_clustering(
     input_path: str,
     feature_cols: List[str],
     algorithm: str = "kmeans",
-    k: int = 3,
+    k: Optional[int] = 3,
     standardise: bool = True,
     output_path: Optional[str] = None,
     random_state: Optional[int] = None,
@@ -47,7 +47,7 @@ def run_clustering(
         Path to the input CSV file.
     feature_cols : list of str
         Names of feature columns to use.
-    algorithm : {"kmeans", "sklearn_kmeans"}, default "kmeans"
+    algorithm : {"kmeans", "sklearn_kmeans", "density_peaks"}, default "kmeans"
     k : int, default 3
         Number of clusters.
     standardise : bool, default True
@@ -83,15 +83,27 @@ def run_clustering(
        # Fix for test_01: assign the standardised array back to X; previously
        # the return value was discarded and clustering ran on unscaled data.
        X = standardise_features(X)
-    
+
+    if compute_elbow and algorithm == "density_peaks":
+        raise ValueError(
+            "compute_elbow=True is only supported for 'kmeans' and 'sklearn_kmeans'."
+        )
 
     # Run clustering
     if algorithm == "kmeans":
+        if k is None:
+            raise ValueError("k must be specified when algorithm='kmeans'.")
         labels, centroids = kmeans(X, k=k, random_state=random_state)
     elif algorithm == "sklearn_kmeans":
+        if k is None:
+            raise ValueError("k must be specified when algorithm='sklearn_kmeans'.")
         labels, centroids = sklearn_kmeans(X, k=k, random_state=random_state)
+    elif algorithm == "density_peaks":
+        labels, centroids = density_peak_clustering(X, k=k)
     else:
-        raise ValueError(f"Unknown algorithm '{algorithm}'. Use 'kmeans' or 'sklearn_kmeans'.")
+        raise ValueError(
+            f"Unknown algorithm '{algorithm}'. Use 'kmeans', 'sklearn_kmeans', or 'density_peaks'."
+        )
 
     # Compute metrics
     inertia = compute_inertia(X, labels, centroids)
