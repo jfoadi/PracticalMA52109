@@ -140,12 +140,17 @@ def sklearn_kmeans(
 
 
 
-def distance_clustering(X: np.ndarray, threshold: float = 0.08) -> np.ndarray:
-    """
-    Group observations connected by distances below a threshold.
+# Task 5: Distance-based clustering algorithm
+# Groups observations based on their proximity to one another. 
+# Allowing clusters to be identified without specifying k in advance.
 
-    Returns a cluster label for each observation.
-    """
+
+
+def distance_clustering(X: np.ndarray, threshold: float = 0.08) -> np.ndarray:
+    
+# Group observations connected by distances below a threshold.
+# Returns a cluster label for each observation.
+   
     if not isinstance(X, np.ndarray):
         raise TypeError("X must be a NumPy array.")
     if X.ndim != 2 or len(X) == 0:
