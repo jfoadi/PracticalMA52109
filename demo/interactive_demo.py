@@ -57,7 +57,8 @@ def main():
     print("Welcome to \'interactive_demo\', a simple way to explore the world of clustering and the clustering module, \'cluster_maker\'!")
 
     print("To begin, we are going to create a synthetic dataset to better understand the clustering algorithm. You will have the opportunity to select certain charactaristics of the dataset.")
-    
+
+    # Ensure correct inputs 
     try:
         n_points = int(input("Firstly, how many points would you like (for example 200): "))
         if n_points < 1:
