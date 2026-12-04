@@ -80,7 +80,8 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        #standardise_features(X)
+        X = standardise_features(X) # X must set to the new standardised array, otherwise its value won't change. Setting X to equal "standardise_features(X)" will solve this problem.
     
 
     # Run clustering
@@ -103,11 +104,13 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    #df["cluster"] = np.sort(labels)
+    df["cluster"] = labels # Sorting the labels mixes the data and their respective the labels. So all that needs to be removed is the surrounding "np.sort(...)" in order to solve the error.
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        #export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, delimiter=",", include_index=False) # test_interface is expecting a delimiter of "," not ";". Simply changing the semicolon to a comma shall fix this error.
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
