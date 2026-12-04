@@ -30,7 +30,8 @@ def export_to_csv(
     """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
-    data.to_csv(filename, sep=delimiter, index=True)
+    # data.to_csv(filename, sep=delimiter, index= True) # Remove unwanted index
+    data.to_csv(filename, sep=delimiter, index = False)  # Set it to False to avoid Asserion Error in test_interface.py
 
 
 def export_formatted(
