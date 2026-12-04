@@ -15,7 +15,6 @@ import pandas as pd
 def define_dataframe_structure(column_specs: List[Dict[str, Any]]) -> pd.DataFrame:
     """
     Define a seed DataFrame describing cluster centres.
-
     Parameters
     ----------
     column_specs : list of dict
