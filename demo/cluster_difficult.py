@@ -2,8 +2,9 @@
 ## cluster_maker: clustering regularly arranged data
 ## November 2026
 ##
-## This program demonstrates projection-product K-means on two difficult
-## datasets, combining clusterings from two high-scoring projection directions.
+## This program demonstrates projection-product K-means on the two difficult
+## datasets, by finding the best one-dimensional projection directions and 
+## clustering along them.
 ###
 
 from pathlib import Path
@@ -16,7 +17,7 @@ from cluster_maker.algorithms import projection_product_kmeans
 
 
 RANDOM_SEED = 42
-K_VALUES = range(2, 21)
+K_VALUES = range(2, 8)
 SILHOUETTE_SAMPLE_SIZE = 300
 DATA_FILES = ("difficult_data01.csv", "difficult_data02.csv")
 

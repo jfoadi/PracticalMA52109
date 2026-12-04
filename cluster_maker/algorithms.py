@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Tuple, Optional, Sequence
+from typing import Any, Dict, List, Tuple, Optional, Sequence
 
 import numpy as np
 from sklearn.cluster import KMeans
@@ -279,42 +279,118 @@ def projection_product_kmeans(
     random_state: Optional[int] = None,
     silhouette_sample_size: Optional[int] = None,
     min_angle_separation: float = 10.0,
+    coarse_angle_step: int = 10,
+    refine_radius: int = 10,
+    max_refine_peaks: int = 4,
 ) -> Tuple[np.ndarray, Dict[str, Any]]:
     """
     Cluster 2D data by combining the best 1D clusterings from two directions.
 
-    The primary direction has the highest silhouette score over the full
-    0-to-179-degree sweep. The secondary direction is the highest-scoring local
-    maximum more than min_angle_separation degrees away from the primary.
+    A coarse angular sweep is refined around its strongest local maxima. The
+    primary direction has the highest silhouette score in the refined profile.
+    The secondary direction is the best local maximum more than
+    min_angle_separation degrees away from the primary.
     """
     if not np.isfinite(min_angle_separation) or not 0 <= min_angle_separation <= 90:
         raise ValueError("min_angle_separation must be between 0 and 90 degrees.")
+    if (
+        isinstance(coarse_angle_step, bool)
+        or not isinstance(coarse_angle_step, (int, np.integer))
+        or coarse_angle_step <= 0
+        or 180 % coarse_angle_step != 0
+    ):
+        raise ValueError("coarse_angle_step must be a positive divisor of 180.")
+    if (
+        isinstance(refine_radius, bool)
+        or not isinstance(refine_radius, (int, np.integer))
+        or not 0 <= refine_radius <= 90
+    ):
+        raise ValueError("refine_radius must be between 0 and 90 degrees.")
+    if (
+        isinstance(max_refine_peaks, bool)
+        or not isinstance(max_refine_peaks, (int, np.integer))
+        or max_refine_peaks < 2
+    ):
+        raise ValueError("max_refine_peaks must be at least 2.")
+    k_candidates = list(k_values)
+    if not k_candidates:
+        raise ValueError("k_values must contain at least one candidate.")
 
-    angles, scores, _ = silhouette_by_projection_angle(
+    coarse_angles = np.arange(0, 180, coarse_angle_step, dtype=float)
+    coarse_angles, coarse_scores, _ = silhouette_by_projection_angle(
         X,
-        k_values=k_values,
+        k_values=k_candidates,
+        angles=coarse_angles,
         random_state=random_state,
         silhouette_sample_size=silhouette_sample_size,
     )
+
+    coarse_valid = np.flatnonzero(np.isfinite(coarse_scores))
+    if len(coarse_valid) == 0:
+        raise ValueError("No projection angle produced a valid silhouette score.")
+
+    def find_local_maxima(values: np.ndarray) -> List[int]:
+        maxima = []
+        valid = np.flatnonzero(np.isfinite(values))
+        for index in valid:
+            previous_score = values[(index - 1) % len(values)]
+            next_score = values[(index + 1) % len(values)]
+            score = values[index]
+            if (
+                np.isfinite(previous_score)
+                and np.isfinite(next_score)
+                and score >= previous_score
+                and score >= next_score
+                and (score > previous_score or score > next_score)
+            ):
+                maxima.append(int(index))
+        return maxima
+
+    coarse_peaks = find_local_maxima(coarse_scores)
+    if not coarse_peaks:
+        coarse_peaks = [int(coarse_valid[np.argmax(coarse_scores[coarse_valid])])]
+
+    ranked_peaks = sorted(
+        coarse_peaks,
+        key=lambda index: coarse_scores[index],
+        reverse=True,
+    )[:max_refine_peaks]
+    primary_coarse_index = int(coarse_valid[np.argmax(coarse_scores[coarse_valid])])
+    if primary_coarse_index not in ranked_peaks:
+        ranked_peaks[-1] = primary_coarse_index
+
+    refined_angles = set(coarse_angles.tolist())
+    for index in ranked_peaks:
+        center = int(coarse_angles[index])
+        refined_angles.update(
+            float((center + offset) % 180)
+            for offset in range(-refine_radius, refine_radius + 1)
+        )
+
+    angles = np.array(sorted(refined_angles), dtype=float)
+    fine_angles = np.setdiff1d(angles, coarse_angles)
+    if len(fine_angles):
+        fine_angles, fine_scores, _ = silhouette_by_projection_angle(
+            X,
+            k_values=k_candidates,
+            angles=fine_angles,
+            random_state=random_state,
+            silhouette_sample_size=silhouette_sample_size,
+        )
+    else:
+        fine_scores = np.empty(0, dtype=float)
+
+    score_by_angle = dict(zip(coarse_angles.tolist(), coarse_scores.tolist()))
+    score_by_angle.update(zip(fine_angles.tolist(), fine_scores.tolist()))
+    scores = np.array([score_by_angle[angle] for angle in angles])
+
     valid_indices = np.flatnonzero(np.isfinite(scores))
     if len(valid_indices) == 0:
-        raise ValueError("No projection angle produced a valid silhouette score.")
+        raise ValueError("No refined projection angle produced a valid silhouette score.")
 
     primary_index = int(valid_indices[np.argmax(scores[valid_indices])])
     primary_angle = angles[primary_index]
-    local_maxima = []
-    for index in valid_indices:
-        previous_score = scores[(index - 1) % len(scores)]
-        next_score = scores[(index + 1) % len(scores)]
-        current_score = scores[index]
-        if (
-            np.isfinite(previous_score)
-            and np.isfinite(next_score)
-            and current_score >= previous_score
-            and current_score >= next_score
-            and (current_score > previous_score or current_score > next_score)
-        ):
-            local_maxima.append(index)
+    local_maxima = find_local_maxima(scores)
 
     candidate_indices = []
     for index in local_maxima:
@@ -336,7 +412,7 @@ def projection_product_kmeans(
         projected = (X @ direction).reshape(-1, 1)
         labels, centroids, k, score = best_silhouette_kmeans(
             projected,
-            k_values=k_values,
+            k_values=k_candidates,
             random_state=random_state,
             silhouette_sample_size=(
                 min(silhouette_sample_size, len(projected))
