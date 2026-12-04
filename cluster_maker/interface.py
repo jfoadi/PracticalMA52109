@@ -80,7 +80,8 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        #standardise_features(X) # Standardised Array was not assigned so clustering was run on unscaled data
+        # standardise_features(X)
+        # Standardised Array was not assigned so clustering was run on unscaled data
         X = standardise_features(X)
     
 
@@ -104,12 +105,14 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    #df["cluster"] = np.sort(labels) # np.sort broke correspndance between observation and cluster
+    # df["cluster"] = np.sort(labels)
+    # np.sort broke correspndance between observation and cluster
     df["cluster"] = labels
 
     # Export if requested
     if output_path is not None:
-        #export_to_csv(df, output_path, delimiter=";", include_index=False) # Semicolon is specified here but comma is standard CSV delimeter
+        # export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # Semicolon is specified here but comma is standard CSV delimiter
         export_to_csv(df, output_path, delimiter=",", include_index=False)
 
     # Plot clusters (2D)

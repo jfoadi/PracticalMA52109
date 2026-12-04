@@ -33,9 +33,7 @@ original line has been retained as a comment directly above its replacement.
 
 ## Part 2 -  What Was Wrong with the Original Script and How It Was Fixed
 
-The original script was executing with a single error. The problem came from what was written that the script should do and what the script was doing. It displayed a single structureless cloud of points,
-coloured arbitrarily, with centroids lying away from the data. Four errors and
-one omission were responsible:
+The original script ran with no errors however there was a porblem. The problem came from what was written that the script should do and what the script was doing. It displayed a single structureless cloud of points, coloured arbitrarily, with centroids lying away from the data. Four errors and one omission were responsible:
 
 1. **PCA on unstandardised data (line 46).** The standardised array `X_std`
    was computed but never used, so features with larger scales could dominate
