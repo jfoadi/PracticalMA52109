@@ -1,3 +1,4 @@
+# ANS 2.
 
 ## Identification and correction of errors
 
@@ -91,3 +92,24 @@ To summarise:
 * The script generates a scatter plot showing the observations coloured according to their assigned cluster alongside the cluster centroids.
 
 In my case, the plots have been coloured properly with proper centroid placement.
+
+
+
+# ANS 4.
+
+## Effect of Data Dispersion on Cluster Area
+My demo investigate how increasing the dispersion of simulated two-dimensional data affects area occupied by clusters identified using K-means.
+
+Three obvious cluster centres were used, with 300 data points generated around them.
+The standard deviation was gradually increased from 0.3 to 2.5, while keeping the number of clusters and their centres constant.
+
+K-means was used to identify three clusters.
+The ConvexHull function from scipy.spatial was then used to calculate the area occupied by each cluster.
+These areas were added together to obtain the total cluster area.
+
+The results show how increasing dispersion affects the total area occupied by the clusters.
+As dispersion increases, data points become more spread out, generally resulting in larger convex hull areas.
+
+At higher dispersion levels, clusters may also overlap, making it harder for K-means to distinguish between them accurately.
+
+Overall, the experiment demonstrates that increasing data dispersion generally increases the area occupied by clusters.
