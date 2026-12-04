@@ -176,12 +176,51 @@ Overall, the experiment demonstrates that increasing the dispersion of simulated
 
 The graph is saved as `demo_output/cluster_experiment.png`.
 
+################################################################################
+
+# Task 5: regular_pattern_clustering module
+In this task we will cover how to cluster two-dimensional data arranged in regular
+patterns, such as the supplied datasets data/difficult_data01.csv data/difficult_data02.csv.
+
+K-means is useful when clusters are reasonably compact and separated. However it has an important limitation: you must specify the number of clusters in advance.
+We want a method that can discover how many groups are present from the arrangement of the observations, without being given k.
+The central idea is that points that are sufficiently close to one another are connected and groups of connected points become clusters.
 
 
+## Overview of the approach
+The algorithm follows these steps:
+1. Validate the input data and parameters: Check that the input is a two-dimensional NumPy array with exactly two columns, at least three observations and only finite values. Also check that the parameters are valid.
+2. Calculate pairwise Euclidean distances: Calculate the distance between every pair of observations and store the results in a distance matrix.
+3. Find each observation's nearest-neighbour distance: For each observation, np.min(distances, axis=1) finds its nearest other observation. The median of these nearest-neighbour distances provides a typical local spacing between observations. We multiply this median by neighbor_scale to obtain the radius used to decide whether two observations should be connected.
+4. Connect nearby observations: Connect every pair of observations whose distance is no greater than the calculated radius.
+5. Find connected components: Use a Union-Find data structure to identify groups of observations that are connected, directly or through a chain of other observations.
+6. Keep sufficiently large components: Treat components that meet the minimum-size threshold as candidate cluster cores. Smaller components are treated as fragments.
+7. Assign observations in smaller components: Assign each observation in a small component to the nearest core-cluster centroid.
+8. Recalculate the final centroids: Calculate the mean coordinates of all observations assigned to each cluster.
+9. Return the results: Return the cluster labels and centroids.
+The algorithm does not ask the user to provide the number of clusters.
 
+## test_robustness.py:
+To evaluate the robustness of regular_pattern_clustering, I created a separate script called test_robustness.py.
+The script tests the algorithm using the two supplied datasets and additional simulated datasets. These simulated datasets contain different numbers of clusters, regular and staggered arrangements, and different levels of dispersion.
+I also tested the sensitivity of the algorithm to the neighbor_scale parameter, the distance between cluster centres, and changes in coordinate scale.
+The results showed that the algorithm correctly identified the expected number of clusters in 16 out of 17 tests. Both supplied datasets were clustered correctly, identifying 6 and 12 clusters respectively. All generated-pattern tests also identified the expected number of clusters.
 
+The coordinate-scale tests were successful, showing that multiplying all coordinates by 0.01 or 100 did not change the number of identified clusters.
 
+One test using neighbor_scale=3 identified 7 clusters instead of the expected 6. This demonstrates that a smaller neighbourhood radius can split an original cluster into separate connected components.
 
+Overall, the tests provide evidence that the algorithm can identify a range of regular two-dimensional patterns beyond the two supplied examples. However, its performance depends on the neighbourhood radius and the characteristics of the data. These tests do not guarantee success for every possible pattern.
+
+# Summary
+Results when I run python demo/test_robustness.py demonstrate that the algorithm:
+1. Correctly clusters both supplied datasets.
+2. Handles different numbers of groups.
+3. Handles regular and staggered arrangements.
+4. Handles different levels of dispersion in the tested range.
+5. Handles different distances between groups in the tested range.
+6. Is invariant to uniform changes in coordinate scale.
+7. Can be sensitive to the choice of neighbor_scale.
 
 
 
