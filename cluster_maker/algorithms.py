@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Tuple, Optional
+from typing import Tuple, Optional, Sequence
 
 import numpy as np
 from sklearn.cluster import KMeans

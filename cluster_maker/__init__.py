@@ -27,6 +27,7 @@ from .preprocessing import select_features, standardise_features
 from .algorithms import (
     kmeans,
     sklearn_kmeans,
+    best_silhouette_kmeans,
     init_centroids,
     assign_clusters,
     update_centroids,
