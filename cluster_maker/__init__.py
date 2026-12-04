@@ -30,8 +30,9 @@ from .algorithms import (
     init_centroids,
     assign_clusters,
     update_centroids,
+    regular_pattern_clustering,
 )
-
+ 
 # --- Evaluation ---
 from .evaluation import (
     compute_inertia,
@@ -69,7 +70,7 @@ __all__ = [
     "init_centroids",
     "assign_clusters",
     "update_centroids",
-
+    "regular_pattern_clustering",
     # Evaluation
     "compute_inertia",
     "silhouette_score_sklearn",

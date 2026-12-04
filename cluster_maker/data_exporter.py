@@ -30,7 +30,8 @@ def export_to_csv(
     """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
-    data.to_csv(filename, sep=delimiter, index=True)
+    #data.to_csv(filename, sep=delimiter, index=True) #We wrongly requested the index to be included in the output CSV. This caused an extra column to be added to the output CSV, which was not expected by the user. Changing index=True to index=False fixes this issue.
+    data.to_csv(filename, sep=delimiter, index=False)
 
 
 def export_formatted(

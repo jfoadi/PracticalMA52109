@@ -1,5 +1,5 @@
 # cluster_maker
-`cluster_maker` is a ...
+`cluster_maker` is a Python package for generating synthetic clustered datasets, applying clustering algorithms, preprocessing data, evaluating clustering results, and visualising clusters. It is designed for understanding different clustering techniques.
 
 ## Allowed libraries
 The package only uses:
@@ -14,8 +14,14 @@ The package only uses:
 No other third-party libraries are required and/or are permitted.
 
 ## Main features
-- ... 
-- ...
+- Generate synthetic datasets with configurable cluster structures and dispersion.
+- Perform data preprocessing, including feature selection and standardisation.
+- Apply clustering algorithms, including manual K-means, scikit-learn K-means, and regular-pattern clustering.
+- Evaluate clustering results using inertia and silhouette scores.
+- Calculate descriptive statistics and correlations.
+- Export processed datasets to CSV and other supported formats.
+- Visualise clustered data and elbow curves.
+- Run example demonstrations to explore clustering methods and their performance.
 
 ## Package root directory structure
 - `cluster_maker` - Package directory  
