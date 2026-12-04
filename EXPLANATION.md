@@ -1,4 +1,4 @@
-# Task 2 Explanatory File, *EXPLANATION.md*
+# Task 2 Explanatory File, *demo/cluster_plot.py* 
 
 *Note: Line numbers refer to the original line of the problematic code, as the solutions have been placed directly underneath them, with the problemtic code being commented out.*
 
@@ -20,3 +20,25 @@ The output of the script, though error-free, did not match its intentions. Namel
 ## Corrected Functionality
 
 Running the command `python demo/cluster_plot.py data/demo_data.csv` loads features `X1`, `X2`, `X3` and `X4` from the entered CSV file (`data/demo_data.csv`). It then procedes by standardising them (a zero mean and variance of one). In then performs principle component analysis, projecting the data to `PC1` and `PC2`. Finally, a scatter plot is produced showing the identified cluster centeroids with crosses, and observations coloured by their cluster.
+
+# Task 4 Explanatory File, *demo/cluster_experiment.py*
+
+In `demo/cluster_experiment.py`, 2D datasets of 300 points were simulated around three fixed centres across increasing dispersion levels (standard deviation from 0.20 to 2.50), clustered into 3 groups using K-means, and measured using ConvexHull from scipy.spatial.
+
+Here are the results:
+
+| Dispersion (Standard Deviation) | Mean Cluster Area |
+| :---: | :---: |
+| 0.20 | 0.803 |
+| 0.50 | 4.644 |
+| 0.80 | 20.417 |
+| 1.20 | 25.071 |
+| 1.60 | 49.074 |
+| 2.00 | 66.499 |
+| 2.50 | 92.369 |
+
+The plot was saved to `demo_output/dispersion_vs_area.png`.
+
+## Brief Discussion of Findings
+
+There was strong positive growth. Increasing the standard deviation causes the mean 2D convex hull area to grow rapidly. It rose more than 100-fold from 0.803 at a standard deviation of 0.20 to 92.369 at 2.50.
