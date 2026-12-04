@@ -54,7 +54,7 @@ if __name__ == "__main__":
     
     # K-means clustering
     #labels, centroids = kmeans(X_std, k=3, random_state=42)
-    labels, centroids = kmeans(Z_reduced, k=3, random_state=42) #need to cluster the reduced dataset not the standardised dataset
+    labels, centroids = kmeans(Z_reduced, k=3, random_state=42) #need to cluster the reduced dataset not the standardised dataset 
 
     
     # Plot reduced data with cluster membership and centroids
