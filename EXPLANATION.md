@@ -95,3 +95,31 @@ python -m pytest tests/ -v
 ```
 
 All four unit tests passed, confirming that the previously tested package functionality remained unaffected by the changes to the demonstration script.
+
+# Explanation for Task 04
+
+## Experimental design
+
+A computational experiment was conducted to investigate the relationship between the dispersion of simulated two-dimensional data and the area occupied by clusters identified using K-means.
+
+Three generating cluster centres, 300 observations and three fitted clusters were used throughout the experiment. Dispersion was varied from 0.5 to 4.0 in increments of 0.5. All other simulation parameters were kept constant to isolate the effect of dispersion.
+
+For each dispersion value, 30 simulations were performed to account for random variation. K-means was executed using five different centroid initialisations for each simulated dataset, retaining the solution with the lowest inertia. This reduced the influence of poor centroid initialisation on the results.
+
+The area occupied by each fitted cluster was calculated using `ConvexHull` from `scipy.spatial`. Since the observations were two-dimensional, the `volume` attribute of the convex hull was used to obtain its enclosed area. The mean area across the three fitted clusters was calculated for each simulation.
+
+## Discussion of findings
+
+The results demonstrate a clear positive relationship between dispersion and the mean area occupied by fitted clusters. As dispersion increased from 0.5 to 4.0, the mean convex hull area increased from 4.36 to 196.52 square units.
+
+At lower dispersion values, the relationship was approximately quadratic. For example, doubling dispersion from 0.5 to 1.0 increased the mean cluster area from 4.36 to 17.46 square units, approximately four times its original value. This is consistent with the geometric property that scaling distances by a factor increases two-dimensional area by the square of that factor.
+
+At higher dispersion values, the relationship departed from this approximately quadratic behaviour. A possible explanation is that the original generating groups increasingly overlap, causing K-means to redistribute observations between fitted clusters.
+
+The standard deviation of the mean cluster areas also increased with dispersion, from 0.35 to 13.95 square units, indicating greater absolute variability between simulation repetitions. The error bars in the first figure represent one standard deviation above and below the mean, rather than confidence intervals.
+
+The second figure provides a visual comparison between dispersion values of 0.5 and 4.0. At low dispersion, the clusters are compact and well separated, whereas at high dispersion, the fitted clusters occupy substantially larger regions.
+
+One limitation of using convex hull area is its sensitivity to extreme observations, since the outermost points determine the boundary of each cluster.
+
+Overall, the experiment demonstrates that increasing dispersion increases the area occupied by clusters identified using K-means under the investigated simulation settings.
