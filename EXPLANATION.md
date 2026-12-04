@@ -1,3 +1,6 @@
+###
+## Task 2
+###
 #Errors
 -Line 46: Z = pca.fit_transform(X) to Z = pca.fit_transform(X_std)
     In line 46, the code was performing the PCA on the original dataset X, instead of running it on the standardised one, X_std. This caused observations with larger variance could of had a greater influence on the principal components. So I had changed the X to X_std to make sure it ran on the standardised data
@@ -10,3 +13,14 @@
 
 #Overview of Correct
     After correcting the code, the code will read four numerical features from the given CSV file and then standardises them before then performing the PCA. The code will keep the two principal components with the largest explained variance and then apply K-means clustering with 3 clusters to the reduced dataset. The results are of a scatter-plot with all the observation color coordinated to their specific cluster. 
+
+###
+## Task 4
+###
+
+Overview: 
+We wanted to investigate how the dispersion of simulated two-dimensional data affects the area occupied by clusters identified using K-means. 
+
+
+Findings:
+I created a random dataset that has 100 observations in it and that will contain 3 centers. I had the dispersion ranging from 0.5 to 3 while every other factor remained the same. In order to test the dispersion, I had created a loop that will test each disperion for 10 times at each level of the dispersion. Then I had used both K-means and ConvexHull to assign the cluster then find the area of each cluster. My finding was the mean of cluster area against the dispersion plotted. With the graph as the dispersion got bigger then the mean cluster area was bigger with dispersion of 3 having about an area of 72. 
