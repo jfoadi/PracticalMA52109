@@ -82,7 +82,7 @@ def run_clustering(
     if standardise:
         # standardise_features(X)
         X = standardise_features(X) 
-        #the finction was called but not assigned to anything, so I assigned it to X to ensure clustering uses standardised data
+        #the function was called but not assigned to anything, so I assigned it to X to ensure clustering uses standardised data
             
     
     
@@ -109,7 +109,7 @@ def run_clustering(
     df = df.copy()
     # df["cluster"] = np.sort(labels)
     df["cluster"] = labels 
-    # np.sort rearangs labels in the numerical order but does not sort the order of the observations. 
+    # np.sort rearranges labels in the numerical order but does not sort the order of the observations. 
     # some observations end up having the wrong cluster label. 
     # fixed so each observation keeps its correct cluster label in the original order
 
