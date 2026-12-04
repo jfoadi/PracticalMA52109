@@ -34,3 +34,18 @@ Here, we changed the parameter c which is responsible for assigning the colours 
 ## Summary of the corrected script
 
 In this script, we aim to use Principal Component Analysis (PCA) to reduce the dimensions of our data and create a plot showing observations belonging to different clusters, with a centroid in the middle of each group. First, we standardise the four numerical features to put them on comparable scales. We then perform PCA to reduce the data from four dimensions to two, retaining the two principal components that explain the largest amount of variance. This allows us to reduce the number of features while keeping as much information as possible. Next, we perform K-means clustering on the reduced two-dimensional data, using k=3 to divide the observations into three clusters. The algorithm assigns a cluster label to each observation and calculates the centroid of each cluster. Finally, we plot the two-dimensional data, assigning colours to each observation based on its calculated cluster label. The result is a plot showing three separate groups of points, each with its own colour and a centroid marked by a red cross.
+
+
+
+
+# Task 4 - Computational Experiment 
+
+## Method 
+
+We want to investigate how the dispersion of simulated two-dimensional data affects the area occupied by K-means clusters. We used define_dataframe_structure() to specify three fixed cluster centres and simulate_data() to generate 300 observations around them. We varied the standard deviation from 0.5 to 3.0, keeping the cluster centres and number of observations constant. For each dispersion level, we applied K-means clustering with three clusters. We then used ConvexHull to calculate the area occupied by the observations in each cluster and calculated the mean area across the three clusters.
+
+## Results and Discussions
+
+We can see that increasing the dispersion leads to an increase in the mean cluster area. At a standard deviation of 0.5, the mean area was approximately 4.00, compared with 126.36 at a standard deviation of 3.0. The relationship is not linear, as the area increases more rapidly at higher dispersion levels. We can expect that because increasing the standard deviation spreads observations in both dimensions, resulting in larger areas.
+
+The experiment uses one simulated dataset for each dispersion level, so the results may vary with a different random seed. Repeating the simulations would provide a more reliable estimate of the relationship.
