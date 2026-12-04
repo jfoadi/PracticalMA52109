@@ -82,7 +82,7 @@ def run_clustering(
     #if standardise:
     #    standardise_features(X)
     if standardise:
-    X = standardise_features(X) #the standardised data is returned as a new array, so we need to assign it back to X
+        X = standardise_features(X) #the standardised data is returned as a new array, so we need to assign it back to X
 
     
 
