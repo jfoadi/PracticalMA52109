@@ -31,7 +31,7 @@ def export_to_csv(
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame.")
     #data.to_csv(filename, sep=delimiter, index=True)
-    data.to_csv(filename, sep=delimiter, index=include_index) # changed index=True to include_index to match the function input
+    data.to_csv(filename, sep=delimiter, index=include_index) # changed index=True to index=include_index to match the function input
 
 def export_formatted(
     data: pd.DataFrame,
