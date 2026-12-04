@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from .preprocessing import select_features, standardise_features
-from .algorithms import kmeans, sklearn_kmeans
+from .algorithms import auto_kmeans, kmeans, sklearn_kmeans
 from .evaluation import compute_inertia, elbow_curve, silhouette_score_sklearn
 from .plotting_clustered import plot_clusters_2d, plot_elbow
 from .data_exporter import export_to_csv
@@ -47,9 +47,9 @@ def run_clustering(
         Path to the input CSV file.
     feature_cols : list of str
         Names of feature columns to use.
-    algorithm : {"kmeans", "sklearn_kmeans"}, default "kmeans"
+    algorithm : {"kmeans", "sklearn_kmeans", "auto_kmeans"}, default "kmeans"
     k : int, default 3
-        Number of clusters.
+        Number of clusters. Ignored by "auto_kmeans", which chooses it.
     standardise : bool, default True
     output_path : str or None, default None
         If provided, the input data with cluster labels will be saved to this CSV.
@@ -91,8 +91,13 @@ def run_clustering(
         labels, centroids = kmeans(X, k=k, random_state=random_state)
     elif algorithm == "sklearn_kmeans":
         labels, centroids = sklearn_kmeans(X, k=k, random_state=random_state)
+    elif algorithm == "auto_kmeans":
+        labels, centroids = auto_kmeans(X, random_state=random_state)
     else:
-        raise ValueError(f"Unknown algorithm '{algorithm}'. Use 'kmeans' or 'sklearn_kmeans'.")
+        raise ValueError(
+            f"Unknown algorithm '{algorithm}'. "
+            "Use 'kmeans', 'sklearn_kmeans' or 'auto_kmeans'."
+        )
 
     # Compute metrics
     inertia = compute_inertia(X, labels, centroids)
@@ -132,7 +137,7 @@ def run_clustering(
             X,
             k_values=elbow_k_values,
             random_state=random_state,
-            use_sklearn=(algorithm == "sklearn_kmeans"),
+            use_sklearn=(algorithm in ("sklearn_kmeans", "auto_kmeans")),
         )
         fig_elbow, _ = plot_elbow(
             elbow_k_values,
