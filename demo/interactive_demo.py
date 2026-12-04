@@ -1,4 +1,4 @@
-# Demo script to test the cluster_maker functions.
+# Demo script to test the cluster_maker select_features function.
 
 
 from cluster_maker import select_features, define_dataframe_structure, simulate_data
