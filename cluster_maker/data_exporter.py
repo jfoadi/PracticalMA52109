@@ -32,6 +32,7 @@ def export_to_csv(
         raise TypeError("data must be a pandas DataFrame.")
     # Previously the index was always written, even when include_index=False.
     # Pass the option through so exports match the caller's requested columns.
+    #data.to_csv(filename, sep=delimiter, index=True)
     data.to_csv(filename, sep=delimiter, index=include_index)
 
 
