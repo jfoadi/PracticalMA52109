@@ -1,6 +1,5 @@
 ###
 ## interactive_demo: demo for cluster_maker
-## December 2026
 ###
 
 from pathlib import Path
