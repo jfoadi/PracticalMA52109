@@ -28,6 +28,8 @@ from .algorithms import (
     kmeans,
     sklearn_kmeans,
     best_silhouette_kmeans,
+    silhouette_by_projection_angle,
+    projection_product_kmeans,
     init_centroids,
     assign_clusters,
     update_centroids,
@@ -67,6 +69,9 @@ __all__ = [
     # Algorithms
     "kmeans",
     "sklearn_kmeans",
+    "best_silhouette_kmeans",
+    "silhouette_by_projection_angle",
+    "projection_product_kmeans",
     "init_centroids",
     "assign_clusters",
     "update_centroids",

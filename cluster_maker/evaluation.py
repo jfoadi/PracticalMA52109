@@ -43,18 +43,58 @@ def compute_inertia(
 def silhouette_score_sklearn(
     X: np.ndarray,
     labels: np.ndarray,
+    sample_size: Optional[int] = None,
+    random_state: Optional[int] = None,
 ) -> float:
     """
     Compute the silhouette score using scikit-learn.
+
+    Parameters
+    ----------
+    sample_size : int or None, default None
+        If provided, compute the score on a reproducible sample that includes
+        at least one observation from every cluster.
+    random_state : int or None
+        Seed used to select the sample.
 
     Returns
     -------
     score : float
     """
     # Silhouette is only defined when there are at least 2 clusters
-    if len(np.unique(labels)) < 2:
+    unique_labels = np.unique(labels)
+    if len(unique_labels) < 2:
         raise ValueError("Silhouette score requires at least 2 clusters.")
-    return float(silhouette_score(X, labels))
+
+    if sample_size is not None:
+        if isinstance(sample_size, (bool, np.bool_)) or not isinstance(
+            sample_size, (int, np.integer)
+        ):
+            raise TypeError("sample_size must be an integer or None.")
+        if sample_size < 2 or sample_size > len(X):
+            raise ValueError("sample_size must be between 2 and the number of samples.")
+        if sample_size < len(unique_labels):
+            raise ValueError("sample_size must be at least the number of clusters.")
+
+    if sample_size is None or sample_size == len(X):
+        X_score = X
+        labels_score = labels
+    else:
+        rng = np.random.RandomState(random_state)
+        selected = [
+            rng.choice(np.flatnonzero(labels == cluster_id))
+            for cluster_id in unique_labels
+        ]
+        remaining_count = sample_size - len(selected)
+        if remaining_count:
+            remaining = np.setdiff1d(np.arange(len(X)), selected, assume_unique=False)
+            selected.extend(
+                rng.choice(remaining, size=remaining_count, replace=False).tolist()
+            )
+        X_score = X[selected]
+        labels_score = labels[selected]
+
+    return float(silhouette_score(X_score, labels_score))
 
 
 def elbow_curve(
