@@ -217,7 +217,6 @@ def main():
         # Ensure one unit on the x-axis has the same visual length as one unit on the y-axis to preserve spatial relationships.
         ax_true.set_aspect("equal", adjustable="box")
         ax_fitted.set_aspect("equal", adjustable="box")
-        
         # Cluster labels are discrete integers rather than continuous values.
         # Display only the actual cluster labels on each colour bar.
         fig_true.axes[-1].set_yticks(np.unique(true_labels))
