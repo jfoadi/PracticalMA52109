@@ -85,7 +85,7 @@ Both methods number clusters by position, so repeated runs give identical labels
 | difficult_data01 | 6 (silhouette 0.767) | 6 | 1.000 | 4 / 20 starts |
 | difficult_data02 | 12 (silhouette 0.796) | 12 | 1.000 | 2 / 20 starts |
 
-The two methods choose k in unrelated ways (a silhouette scan and message passing), yet they produce identical partitions. `auto_kmeans` also gives the same result for 5 further seeds. During development, both methods were also tested on synthetic square and hexagonal lattices of 9 to 25 blobs. They recovered them with ARI of at least 0.97, including when neighbouring blobs almost touch. The methods rely on compact, similar-sized groups. Elongated or ring-shaped clusters would need a different approach.
+The two methods choose k in unrelated ways (a silhouette scan and message passing), yet they produce identical partitions. `auto_kmeans` also gives the same result for 5 further seeds. During development, both methods were also tested on synthetic square and hexagonal lattices of 9 to 25 blobs. Every lattice was recovered with ARI of at least 0.96. In the hardest case, 25 hexagonal blobs that almost touch, `affinity_propagation` found 25 clusters and `auto_kmeans` found 26. The methods rely on compact, similar-sized groups. Elongated or ring-shaped clusters would need a different approach.
 
 ## How to run
 
