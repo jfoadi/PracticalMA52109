@@ -80,7 +80,11 @@ def run_clustering(
     X = X_df.to_numpy(dtype=float)
 
     if standardise:
-        standardise_features(X)
+        # standardise_features(X)
+        X = standardise_features(X) 
+        #the function was called but not assigned to anything, so I assigned it to X to ensure clustering uses standardised data
+            
+    
     
 
     # Run clustering
@@ -103,11 +107,23 @@ def run_clustering(
 
     # Add labels to DataFrame
     df = df.copy()
-    df["cluster"] = np.sort(labels)
+    # df["cluster"] = np.sort(labels)
+    df["cluster"] = labels 
+    # np.sort rearranges labels in the numerical order but does not sort the order of the observations. 
+    # some observations end up having the wrong cluster label. 
+    # fixed so each observation keeps its correct cluster label in the original order
+
+
+
 
     # Export if requested
     if output_path is not None:
-        export_to_csv(df, output_path, delimiter=";", include_index=False)
+        # export_to_csv(df, output_path, delimiter=";", include_index=False)
+        export_to_csv(df, output_path, delimiter=",", include_index=False)
+        # need to replace the delimiter from ; to , becuase this is the correct format for cvs files 
+
+
+
 
     # Plot clusters (2D)
     fig_cluster, _ = plot_clusters_2d(X, labels, centroids=centroids, title="Cluster plot")
