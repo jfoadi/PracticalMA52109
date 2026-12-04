@@ -186,7 +186,6 @@ K-means is useful when clusters are reasonably compact and separated. However it
 We want a method that can discover how many groups are present from the arrangement of the observations, without being given k.
 The central idea is that points that are sufficiently close to one another are connected and groups of connected points become clusters.
 
-
 ## Overview of the approach
 The algorithm follows these steps:
 1. Validate the input data and parameters: Check that the input is a two-dimensional NumPy array with exactly two columns, at least three observations and only finite values. Also check that the parameters are valid.
